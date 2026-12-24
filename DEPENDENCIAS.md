@@ -1,4 +1,4 @@
-# Dependências e controle — BraboVPS Manager 2.3.0
+# Dependências e controle — BraboVPS Manager 2.4.0
 Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
 ## Próprios neste repositório (controle total do autor)
@@ -8,6 +8,7 @@ Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 - `modulos/hcr-server.py` — servidor HCR v1 original (Python stdlib, TLS opcional).
 - `modulos/instalar-fastdns.sh` — FastDNS próprio (instalador + gerenciador).
 - `docs/`, `testes/`, `assets/`.
+- `modulos/painel-pro.json` — config assinada do Painel Go PRO (URL de licenças + chave pública oficial). O binário do painel vai como asset da Release `painel-pro-v1.1.0`, baixado só com hash conferido na lista assinada.
 
 ## Sistema (pacotes oficiais Debian/Ubuntu via apt, sob demanda)
 curl, ca-certificates, iproute2, procps, python3, git, golang-go,

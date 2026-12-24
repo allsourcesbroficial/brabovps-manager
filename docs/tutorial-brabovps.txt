@@ -1,4 +1,4 @@
-⚡ BRABOVPS MANAGER 2.3.0 — INSTALADOR + GERENCIADOR
+⚡ BRABOVPS MANAGER 2.4.0 — INSTALADOR + GERENCIADOR
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
 
@@ -73,3 +73,12 @@ Ele gera um relatorio sanitizado, sem senha, token, chave, IP nem
 hostname, e mostra o link pronto da issue. Abra o link, revise o
 texto e poste com sua conta GitHub. Nada e enviado sozinho.
 Erros ja reportados: https://github.com/allsourcesbroficial/brabovps-manager/issues
+
+13) Painel Go PRO (OPCAO PAGA via Pix): menu 14.
+Painel web completo em Go no navegador, igual a este script.
+No menu 14 tem o passo a passo: instalar, criar a senha do painel,
+abrir o tunel SSH, acessar http://127.0.0.1:8899, escolher o plano
+e pagar o QR Pix. Pagou, liberou automatico.
+1 licenca = 1 instalacao. Desinstalar perde a licenca e reinstalar
+exige comprar de novo, sem recuperacao.
+Tutorial completo: docs/tutorial-painel-go-pro.txt
