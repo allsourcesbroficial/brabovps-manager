@@ -1,4 +1,4 @@
-# ⚡ BraboVPS Manager 2.1.0
+# ⚡ BraboVPS Manager 2.2.0
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
@@ -64,3 +64,29 @@ python3 testes/teste-hcr.py
 - HCR foi implementado do zero a partir dos fatos públicos do protocolo
   e testado com cliente próprio; a prova final é conectar o HTTP Custom
   real na VPS.
+
+## Proteção do código (desde 2.2.0)
+
+- A distribuição pública é **ofuscada**: `brabovps.sh`, o módulo FastDNS e
+  os servidores BHTTP/HCR não vão em texto aberto neste repositório.
+  A fonte fica guardada com o autor.
+- Cada arquivo confere o próprio **SHA-256** ao abrir: se alguém alterar
+  o código, ele se recusa a rodar e manda baixar o original.
+- **Atualizações assinadas**: o gerenciador só aceita atualização se a
+  assinatura **Ed25519** do autor (`ASSINATURA.txt`, conferida com a
+  `CHAVE-PUBLICA.pem` embutida) e o SHA-256 de cada arquivo baterem.
+  Sem a chave privada do autor, ninguém publica atualização válida.
+- Limite honesto: ofuscação dificulta ler/copiar e a assinatura impede
+  alteração disfarçada, mas quem tem root na própria VPS pode inspecionar
+  o processo em execução. Não existe criptografia absoluta para script
+  que roda na máquina de outra pessoa.
+
+Conferir a assinatura manualmente (opcional, na VPS):
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/SHA256SUMS.txt" -o /tmp/SHA256SUMS.txt
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/ASSINATURA.txt" -o /tmp/ASSINATURA.txt
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/CHAVE-PUBLICA.pem" -o /tmp/CHAVE-PUBLICA.pem
+base64 -d /tmp/ASSINATURA.txt > /tmp/assinatura.bin
+openssl pkeyutl -verify -pubin -inkey /tmp/CHAVE-PUBLICA.pem -rawin -in /tmp/SHA256SUMS.txt -sigfile /tmp/assinatura.bin && echo ASSINATURA-OK
+```

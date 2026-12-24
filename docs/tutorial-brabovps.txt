@@ -1,4 +1,4 @@
-⚡ BRABOVPS MANAGER 2.1.0 — INSTALADOR + GERENCIADOR
+⚡ BRABOVPS MANAGER 2.2.0 — INSTALADOR + GERENCIADOR
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
 
@@ -58,6 +58,11 @@ O token do bot fica somente na VPS, nunca no chat.
 Guarde o backup fora da VPS, ele contém chaves e senhas.
 
 11) Atualizar tudo pelo GitHub do autor: menu 11.
+A atualizacao so e aceita com assinatura do autor e hash conferidos.
+
+12) Protecao: o codigo vai ofuscado e cada arquivo confere a propria
+integridade ao abrir. Se alguem alterar, ele recusa rodar.
+Baixe sempre do GitHub oficial do autor, nunca de copia de terceiros.
 
 Segurança: teste primeiro em VPS descartável.
 Autor: @VEM_BRABO

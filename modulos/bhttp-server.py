@@ -1,250 +1,55 @@
 #!/usr/bin/env python3
-# BHTTP Server (BHP1/BHP2) - implementacao original do BraboVPS Manager
+# BHTTP Server (BHP1/BHP2) - distribuicao protegida (codigo ofuscado + integridade)
 # Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
-# Ponte BHTTP -> SSH local. Sem dependencia de instalador de terceiros:
-# somente biblioteca padrao do Python 3.
-#
-# Formato no fio (compativel com o cliente BhttpClient do autor):
-#   frame cliente->servidor: [mode:1][sessionId:16][seq:8 BE][value:4 BE][payload]
-#   payload mascarado com keystream SHA-256(sessionId|mode|seq|direcao|contador)
-#   resposta servidor->cliente: [status:1][len:4 BE][body]
-#   modes: 0=PROBE 1=UPLOAD 2=DOWNLOAD 3=BATCH 4=ACK 5=LANE
-#   status: 0=OK 1=ERRO 2=DATA (body = [dataLen:4 BE][dados mascarados])
-import argparse
-import hashlib
-import socket
-import struct
-import sys
-import threading
-import time
-
-PROBE, UPLOAD, DOWNLOAD, BATCH, ACK, LANE = 0, 1, 2, 3, 4, 5
-STATUS_OK, STATUS_ERROR, STATUS_DATA = 0, 1, 2
-MAX_PAYLOAD = 512 * 1024 + 64
-SESSION_TTL = 1800
-
-
-def crypt(data, sid, mode, seq, response):
-    if not data:
-        return data
-    seed = sid + bytes([mode]) + struct.pack(">q", seq) + bytes([1 if response else 0])
-    out = bytearray(len(data))
-    counter = 0
-    offset = 0
-    while offset < len(data):
-        key = hashlib.sha256(seed + struct.pack(">i", counter)).digest()
-        end = min(offset + 32, len(data))
-        for i in range(offset, end):
-            out[i] = data[i] ^ key[i - offset]
-        offset = end
-        counter += 1
-    return bytes(out)
-
-
-class Session:
-    def __init__(self, sid, target_host, target_port):
-        self.sid = sid
-        self.sock = socket.create_connection((target_host, target_port), timeout=15)
-        self.sock.settimeout(None)
-        self.buf = bytearray()
-        self.cond = threading.Condition()
-        self.closed = False
-        self.last = time.time()
-        threading.Thread(target=self._reader, daemon=True).start()
-
-    def _reader(self):
-        try:
-            while True:
-                data = self.sock.recv(65536)
-                if not data:
-                    break
-                with self.cond:
-                    self.buf += data
-                    self.cond.notify_all()
-        except OSError:
-            pass
-        with self.cond:
-            self.closed = True
-            self.cond.notify_all()
-
-    def write(self, data):
-        self.last = time.time()
-        self.sock.sendall(data)
-
-    def read_upto(self, n, timeout):
-        """Espera ate timeout por dados; devolve ate n bytes (pode ser vazio)."""
-        deadline = time.time() + timeout
-        with self.cond:
-            while not self.buf and not self.closed:
-                remaining = deadline - time.time()
-                if remaining <= 0:
-                    break
-                self.cond.wait(remaining)
-            out = bytes(self.buf[:n])
-            del self.buf[:n]
-            self.last = time.time()
-            return out
-
-    def close(self):
-        self.closed = True
-        try:
-            self.sock.close()
-        except OSError:
-            pass
-
-
-class Server:
-    def __init__(self, host, port, target_host, target_port):
-        self.host, self.port = host, port
-        self.target_host, self.target_port = target_host, target_port
-        self.sessions = {}
-        self.lock = threading.Lock()
-
-    def get_session(self, sid, create=True):
-        with self.lock:
-            s = self.sessions.get(sid)
-            if s is not None and s.closed:
-                del self.sessions[sid]
-                s = None
-            if s is None and create:
-                s = Session(sid, self.target_host, self.target_port)
-                self.sessions[sid] = s
-            return s
-
-    def gc(self):
-        while True:
-            time.sleep(120)
-            now = time.time()
-            with self.lock:
-                for sid in [k for k, s in self.sessions.items()
-                            if s.closed or now - s.last > SESSION_TTL]:
-                    self.sessions.pop(sid).close()
-
-    @staticmethod
-    def recv_exact(conn, n):
-        data = bytearray()
-        while len(data) < n:
-            chunk = conn.recv(n - len(data))
-            if not chunk:
-                raise ConnectionError("conexao fechada")
-            data += chunk
-        return bytes(data)
-
-    @staticmethod
-    def send_resp(conn, status, body=b""):
-        conn.sendall(bytes([status]) + struct.pack(">i", len(body)) + body)
-
-    def http_cover(self, conn, first):
-        """Se o cliente mandou payload HTTP, responde a cobertura e consome
-        os cabecalhos. Devolve os bytes ja lidos do primeiro frame (se o
-        primeiro byte ja era um mode BHTTP valido)."""
-        if first[0] <= LANE:
-            return first
-        data = bytearray(first)
-        conn.settimeout(10)
-        while b"\r\n\r\n" not in data and len(data) < 65536:
-            chunk = conn.recv(4096)
-            if not chunk:
-                break
-            data += chunk
-        conn.settimeout(None)
-        conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n"
-                     b"Connection: keep-alive\r\n\r\n")
-        # bytes apos o fim dos cabecalhos ja pertencem ao primeiro frame
-        idx = data.find(b"\r\n\r\n")
-        return bytes(data[idx + 4:]) if idx >= 0 else b""
-
-    def handle(self, conn, addr):
-        pending = b""
-        try:
-            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            first = conn.recv(1)
-            if not first:
-                return
-            pending = self.http_cover(conn, first)
-            while True:
-                header = pending + self.recv_exact(conn, 29 - len(pending)) \
-                    if len(pending) < 29 else pending[:29]
-                extra = pending[29:] if len(pending) > 29 else b""
-                pending = b""
-                mode = header[0]
-                sid = header[1:17]
-                seq = struct.unpack(">q", header[17:25])[0]
-                value = struct.unpack(">i", header[25:29])[0]
-                if mode > LANE or value < 0 or value > MAX_PAYLOAD:
-                    self.send_resp(conn, STATUS_ERROR, b"frame invalido")
-                    return
-                payload = extra
-                if len(payload) < value:
-                    payload += self.recv_exact(conn, value - len(payload))
-                pending = payload[value:]
-                payload = payload[:value]
-                clear = crypt(payload, sid, mode, seq, False)
-
-                if mode == PROBE:
-                    magic = b"BHP2" if clear[:4] == b"BHP2" else b"BHP1"
-                    resp = magic + bytes([2 if magic == b"BHP2" else 1]) + b"\x00" * 5
-                    self.send_resp(conn, STATUS_OK, crypt(resp, sid, PROBE, seq, True))
-                elif mode == LANE:
-                    self.get_session(sid)
-                    resp = b"BOK2" + clear[4:12].ljust(8, b"\x00")
-                    self.send_resp(conn, STATUS_OK, crypt(resp, sid, LANE, seq, True))
-                elif mode == UPLOAD:
-                    session = self.get_session(sid)
-                    if clear:
-                        session.write(clear)
-                    self.send_resp(conn, STATUS_OK)
-                elif mode == BATCH:
-                    session = self.get_session(sid)
-                    chunk = struct.unpack(">i", clear[0:4])[0] if len(clear) >= 4 else 32768
-                    count = struct.unpack(">h", clear[4:6])[0] if len(clear) >= 6 else 4
-                    chunk = max(1, min(chunk, 512 * 1024))
-                    count = max(1, min(count, 16))
-                    for i in range(count):
-                        # primeira fatia espera um pouco; as demais sao imediatas
-                        data = session.read_upto(chunk, 2.0 if i == 0 else 0)
-                        body = struct.pack(">i", len(data)) + \
-                            crypt(data, sid, BATCH, seq + i, True)
-                        self.send_resp(conn, STATUS_DATA, body)
-                elif mode == DOWNLOAD:
-                    session = self.get_session(sid)
-                    data = session.read_upto(32768, 2.0)
-                    body = struct.pack(">i", len(data)) + \
-                        crypt(data, sid, DOWNLOAD, seq, True)
-                    self.send_resp(conn, STATUS_DATA, body)
-                elif mode == ACK:
-                    self.send_resp(conn, STATUS_OK)
-        except (ConnectionError, OSError, struct.error) as exc:
-            print(f"[bhttp] {addr}: {exc}", flush=True)
-        finally:
-            try:
-                conn.close()
-            except OSError:
-                pass
-
-    def serve(self):
-        threading.Thread(target=self.gc, daemon=True).start()
-        srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        srv.bind((self.host, self.port))
-        srv.listen(256)
-        print(f"[bhttp] ouvindo {self.host}:{self.port} -> "
-              f"{self.target_host}:{self.target_port}", flush=True)
-        while True:
-            conn, addr = srv.accept()
-            threading.Thread(target=self.handle, args=(conn, addr),
-                             daemon=True).start()
-
-
-def main():
-    ap = argparse.ArgumentParser(description="BHTTP Server - Autor: @VEM_BRABO")
-    ap.add_argument("--host", default="0.0.0.0")
-    ap.add_argument("--port", type=int, default=8081)
-    ap.add_argument("--target-host", default="127.0.0.1")
-    ap.add_argument("--target-port", type=int, default=22)
-    args = ap.parse_args()
-    Server(args.host, args.port, args.target_host, args.target_port).serve()
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+import base64 as _b, hashlib as _h, sys as _s, zlib as _z
+_P = """
+==wGFK60L4vdoxcopC+e2QBe
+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
+"""
+try:
+    _d = _z.decompress(_b.b64decode("".join(l[::-1] for l in reversed(_P.split()))))
+except Exception:
+    _s.exit("Integridade falhou: arquivo alterado. Baixe o original do autor @VEM_BRABO.")
+if _h.sha256(_d).hexdigest() != "1c1f86f9f82dd09b70b7c6bf6acc5cb152b4df91defba11bec8e57dc8d6a2378":
+    _s.exit("Integridade falhou: arquivo alterado. Baixe o original do autor @VEM_BRABO.")
+exec(compile(_d, __file__, "exec"), {"__name__": "__main__", "__file__": __file__})

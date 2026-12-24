@@ -1,190 +1,73 @@
 #!/usr/bin/env bash
-# FastDNS - instalador + gerenciador, implementacao propria do BraboVPS
+# FastDNS (BraboVPS) 2.2.0 - distribuicao protegida (codigo ofuscado + integridade)
 # Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
-# Tunel DNS (SlowDNS) para o SSH da VPS usando o motor dnstt, software
-# livre CC0/dominio publico, compilado na VPS a partir da fonte oficial
-# (www.bamsoftware.com). Nenhum instalador de terceiros e usado.
+# Alterar este arquivo quebra a conferencia SHA-256 e ele se recusa a rodar.
+# Atualizacoes sao conferidas por assinatura Ed25519 do autor.
 set -uo pipefail
-VERSAO="2.0.1"; AUTOR="@VEM_BRABO"; CANAL="https://t.me/allsourcesbr_canal"
-BASE="/etc/brabovps/fastdns"; BIN="/usr/local/bin/dnstt-server"
-SERVICO="brabovps-fastdns"; DNSTT_FONTE="https://www.bamsoftware.com/git/dnstt.git"
-SIMULAR=0; SEM_COR=0; DOMINIO=""; ACAO=""
-while [ $# -gt 0 ]; do case "$1" in
-  --simular|--sim) SIMULAR=1;; --sem-cor) SEM_COR=1;;
-  --dominio) [ -n "${2:-}" ] && [ "${2#--}" = "$2" ] || { echo "Falta o dominio depois de --dominio" >&2; exit 2; }; DOMINIO="$2"; shift;;
-  --gerenciar|--menu|--status|--ajuda|-h)
-    [ -z "$ACAO" ] || { echo "Opcoes conflitantes: $ACAO e $1" >&2; exit 2; }
-    case "$1" in --gerenciar|--menu) ACAO=menu;; --status) ACAO=status;; *) ACAO=ajuda;; esac;;
-  *) echo "Opcao desconhecida: $1" >&2; exit 2;;
-esac; shift; done
-if [ "$SEM_COR" = 1 ] || [ -n "${NO_COLOR:-}" ] || [ ! -t 1 ]; then C="";D="";G="";Y="";R="";N=""; else C=$'\033[36m';D=$'\033[1m';G=$'\033[32m';Y=$'\033[33m';R=$'\033[31m';N=$'\033[0m'; fi
-linha(){ printf '%s\n' "${C}════════════════════════════════════════════════════════════${N}"; }
-banner(){ clear 2>/dev/null || true; linha; printf '%s\n' "${D}${C}        ⚡  F A S T D N S  ⚡${N}"; printf '%s\n' "${Y}        SlowDNS com SSH  •  BraboVPS Manager${N}"; printf '%s\n' "        Autor: ${D}$AUTOR${N}  •  Canal: $CANAL"; printf '%s\n' "        Versao $VERSAO"; linha; }
-ok(){ printf '%s\n' "${G}✓${N} $*"; }; aviso(){ printf '%s\n' "${Y}⚠${N} $*"; }; erro(){ printf '%s\n' "${R}✖${N} $*"; }
-pausa(){ [ "$SIMULAR" = 1 ] && return; [ -t 0 ] || return 0; printf '\nEnter para voltar...'; read -r _ </dev/tty 2>/dev/null || true; }
-pergunta(){ local p="$1" v=""; printf '%s' "${Y}➤${N} $p" >/dev/tty; read -r v </dev/tty || true; printf '%s' "$v"; }
-root_ok(){ [ "$(id -u)" = 0 ] || { erro "Execute com sudo."; return 1; }; }
-validar_dominio(){ [[ "$1" =~ ^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)+$ ]]; }
-validar_usuario(){ [[ "$1" =~ ^[a-z_][a-z0-9_-]{2,30}$ ]]; }
-cfg(){ grep -E "^$1=" "$BASE/fastdns.env" 2>/dev/null | head -1 | cut -d= -f2-; }
-instalar_pacotes(){ export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq "$@" || { erro "Falha nos pacotes: $*"; return 1; }; }
-
-compilar_dnstt(){
-  [ -x "$BIN" ] && { ok "Motor dnstt ja instalado: $BIN"; return 0; }
-  aviso "Compilando o motor dnstt (CC0) da fonte oficial..."
-  instalar_pacotes git golang-go ca-certificates || return 1
-  local tmp; tmp=$(mktemp -d)
-  git clone --depth 1 "$DNSTT_FONTE" "$tmp/dnstt" || { erro "Falha ao baixar a fonte oficial do dnstt."; rm -rf "$tmp"; return 1; }
-  (cd "$tmp/dnstt/dnstt-server" && GOFLAGS=-mod=mod GOCACHE="$tmp/gocache" go build -o "$BIN" .) \
-    || { erro "Falha ao compilar o dnstt-server."; rm -rf "$tmp"; return 1; }
-  rm -rf "$tmp"; chmod 755 "$BIN"; ok "Motor dnstt compilado e instalado."
-}
-
-criar_conta_ssh(){
-  local u="$1" p="$2"
-  if id "$u" >/dev/null 2>&1; then echo "$u:$p" | chpasswd; ok "Senha da conta $u atualizada.";
-  else useradd -m -s /bin/false "$u" && echo "$u:$p" | chpasswd && ok "Conta SSH $u criada."; fi
-}
-
-exportar_perfil(){
-  local dir="/root/brabovps-fastdns-perfil-$(date +%F-%H%M%S)"
-  mkdir -p "$dir"; chmod 700 "$dir"
-  cat >"$dir/fastdns-perfil.json" <<EOF
-{
-  "tipo": "fastdns-slowdns-ssh",
-  "autor": "$AUTOR",
-  "canal": "$CANAL",
-  "zona": "$(cfg ZONA)",
-  "chave_publica": "$(cat "$BASE/server.pub" 2>/dev/null)",
-  "usuario": "$(cfg USUARIO)",
-  "senha": "$(cfg SENHA)",
-  "servidor_ssh": "127.0.0.1:22 (via tunel)",
-  "dns_resolver_sugerido": "8.8.8.8"
-}
-EOF
-  cat >"$dir/LEIA-ME.txt" <<EOF
-FastDNS (SlowDNS + SSH) - Autor: $AUTOR
-No aplicativo compativel com SlowDNS/DNSTT, preencha:
-  Zona/Dominio do tunel : $(cfg ZONA)
-  Chave publica         : $(cat "$BASE/server.pub" 2>/dev/null)
-  Usuario SSH           : $(cfg USUARIO)
-  Senha SSH             : (a do arquivo fastdns-perfil.json)
-  Resolver DNS          : 8.8.8.8 (ou o da operadora)
-Este perfil contem a senha. Nao poste em grupo publico.
-EOF
-  chmod 600 "$dir"/*; ok "Perfil exportado: $dir"; aviso "Contem a senha do tunel. Nao poste em grupo publico."
-}
-
-instalar(){
-  root_ok || return 1
-  local dominio="$DOMINIO"
-  [ -n "$dominio" ] || dominio=$(pergunta "Dominio (ex: seudominio.com): ")
-  validar_dominio "$dominio" || { erro "Dominio invalido. Use seudominio.com, sem https://"; return 1; }
-  local zona="fastdns.$dominio" ns="ns.$dominio" bind="0.0.0.0:53"
-  if ss -uln 2>/dev/null | grep -q '127.0.0.53:53'; then
-    local ip; ip=$(hostname -I 2>/dev/null | awk '{print $1}')
-    [ -n "$ip" ] && bind="$ip:53" && aviso "Porta 53 local ocupada pelo resolvedor interno; usando $bind."
-  fi
-  banner; printf '%s\n' "${D}PLANO FASTDNS${N}"
-  echo "  Zona do tunel : $zona"
-  echo "  Nameserver    : $ns (aponte o A para o IP desta VPS)"
-  echo "  Escuta        : UDP $bind -> SSH 127.0.0.1:22"
-  echo "  ☐ DNS manual  : A ns -> IP da VPS | NS fastdns -> $ns | proxy DESLIGADO"
-  echo "  ☐ Provedor    : liberar 53/UDP no firewall do painel da VPS"
-  local conf; conf=$(pergunta "Instalar agora? [s/N]: ")
-  case "$conf" in s|S|sim|SIM) ;; *) aviso "Cancelado."; return 0;; esac
-  compilar_dnstt || return 1
-  mkdir -p "$BASE"; chmod 700 "$BASE"
-  [ -f "$BASE/server.key" ] || "$BIN" -gen-key -privkey-file "$BASE/server.key" -pubkey-file "$BASE/server.pub" || return 1
-  chmod 600 "$BASE/server.key"; chmod 644 "$BASE/server.pub"
-  local usuario senha
-  usuario=$(cfg USUARIO); usuario=${usuario:-fastdns}
-  senha=$(cfg SENHA); [ -n "$senha" ] || senha=$(head -c 9 /dev/urandom | od -An -tx1 | tr -d ' \n')
-  criar_conta_ssh "$usuario" "$senha" || return 1
-  cat >"$BASE/fastdns.env" <<EOF
-DOMINIO=$dominio
-ZONA=$zona
-NS=$ns
-BIND=$bind
-USUARIO=$usuario
-SENHA=$senha
-EOF
-  chmod 600 "$BASE/fastdns.env"
-  cat >"/etc/systemd/system/$SERVICO.service" <<EOF
-[Unit]
-Description=BraboVPS FastDNS (SlowDNS/DNSTT) - Autor: $AUTOR
-After=network.target
-[Service]
-ExecStart=$BIN -udp $bind -privkey-file $BASE/server.key $zona 127.0.0.1:22
-Restart=always
-RestartSec=3
-[Install]
-WantedBy=multi-user.target
-EOF
-  systemctl daemon-reload; systemctl enable --now "$SERVICO" || { erro "Servico nao subiu. Veja: journalctl -u $SERVICO -n 30"; return 1; }
-  if command -v ufw >/dev/null && ufw status 2>/dev/null | grep -qi "Status: active"; then ufw allow 53/udp; ok "UFW liberou 53/udp"; fi
-  # comando de gerenciamento
-  if [ -f "$0" ] && [ "$0" != "/usr/local/bin/fastdns" ]; then install -m 755 "$0" /usr/local/bin/fastdns; ok "Comando instalado: fastdns"; fi
-  sleep 1; status_fastdns
-  exportar_perfil
-  linha; ok "FastDNS instalado. Gerencie com: sudo fastdns"; linha
-}
-
-status_fastdns(){
-  banner; printf '%s\n' "${D}ESTADO FASTDNS${N}"
-  if [ -f "$BASE/fastdns.env" ]; then
-    echo "  Zona    : $(cfg ZONA)"; echo "  Usuario : $(cfg USUARIO)"
-    echo "  Chave   : $(cat "$BASE/server.pub" 2>/dev/null)"
-  else aviso "FastDNS ainda nao instalado."; fi
-  printf '  Servico : '; systemctl is-active "$SERVICO" 2>/dev/null || echo parado
-  echo "  Porta 53:"; ss -ulnp 2>/dev/null | grep -E ':53[[:space:]]' || aviso "  nada ouvindo na 53/UDP"
-}
-
-menu(){
-  while true; do banner; cat <<EOF
-${D}GERENCIAR FASTDNS${N}  Autor: $AUTOR
- 1 Instalar / reinstalar
- 2 Estado do servidor
- 3 Exportar perfil do cliente
- 4 Trocar usuario e gerar nova senha
- 5 Reiniciar rota
- 6 Atualizar motor dnstt (fonte oficial)
- 7 Desativar rota
- 0 Sair
-EOF
-  case "$(pergunta 'Escolha: ')" in
-   1) instalar; pausa;;
-   2) status_fastdns; pausa;;
-   3) root_ok && exportar_perfil; pausa;;
-   4) root_ok || continue; local u p; u=$(pergunta "Novo usuario: "); validar_usuario "$u" || { erro "Usuario invalido."; pausa; continue; }
-      p=$(head -c 9 /dev/urandom | od -An -tx1 | tr -d ' \n'); criar_conta_ssh "$u" "$p" \
-      && sed -i "s/^USUARIO=.*/USUARIO=$u/;s/^SENHA=.*/SENHA=$p/" "$BASE/fastdns.env" \
-      && { ok "Usuario/senha trocados. Senha antiga invalidada."; exportar_perfil; }; pausa;;
-   5) root_ok && systemctl restart "$SERVICO" && ok "FastDNS reiniciado"; pausa;;
-   6) root_ok || continue; rm -f "$BIN"; compilar_dnstt && systemctl restart "$SERVICO" && ok "Motor atualizado"; pausa;;
-   7) root_ok || continue; local c; c=$(pergunta "Digite DESATIVAR para desligar o FastDNS: ")
-      [ "$c" = DESATIVAR ] && systemctl disable --now "$SERVICO" && ok "FastDNS desativado" || aviso "Cancelado."; pausa;;
-   0) return;; *) aviso "Opcao invalida"; sleep 1;;
-  esac; done
-}
-
-ajuda(){ banner; cat <<EOF
-Uso:
-  sudo bash instalar-fastdns.sh --dominio seudominio.com   instala
-  sudo fastdns                                              gerenciador
-  sudo bash instalar-fastdns.sh --status                    estado
-  bash instalar-fastdns.sh --simular                        previa
-Autor: $AUTOR
-Canal: $CANAL
-EOF
-}
-
-simulacao(){ banner; echo "${D}GERENCIAR FASTDNS (SIMULACAO)${N}"; echo " 1 Instalar  2 Estado  3 Exportar  4 Trocar senha"; echo " 5 Reiniciar  6 Atualizar motor  7 Desativar  0 Sair"; [ -n "$DOMINIO" ] && echo "Dominio simulado: $DOMINIO"; ok "Simulacao: nada foi alterado."; }
-if [ "$SIMULAR" = 1 ]; then
-  case "$ACAO" in ajuda)ajuda;; status)status_fastdns;; *)simulacao;; esac
-else
-  case "$ACAO" in
-    ajuda) ajuda;; status) status_fastdns;; menu) menu;;
-    "") if [ -n "$DOMINIO" ]; then instalar; else menu; fi;;
-  esac
+_bv_sha="5500ca1fa9eb0840bc20f6757847b8c88bfab1c6cdaa2a1a3239964d5e96014f"
+for _bv_c in tac rev base64 gzip sha256sum; do
+  command -v "$_bv_c" >/dev/null 2>&1 || { echo "Falta $_bv_c. Instale: sudo apt-get install -y coreutils util-linux gzip" >&2; exit 1; }
+done
+_bv_src=$(printf '%s\n' '
+=AAA
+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
+' | tac | while IFS= read -r _bv_l; do if [ -n "$_bv_l" ]; then printf '%s' "$_bv_l" | rev; echo; fi; done | base64 -d 2>/dev/null | gzip -d 2>/dev/null) || _bv_src=""
+if [ -z "$_bv_src" ] || [ "$(printf '%s\n' "$_bv_src" | sha256sum | awk '{print $1}')" != "$_bv_sha" ]; then
+  echo "Integridade falhou: arquivo alterado ou corrompido. Baixe o original do autor @VEM_BRABO:" >&2
+  echo "https://github.com/allsourcesbroficial/brabovps-manager" >&2
+  exit 1
 fi
+export FASTDNS_SELF="$0"
+exec bash <(printf '%s\n' "$_bv_src") "$@"

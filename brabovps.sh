@@ -1,1218 +1,301 @@
 #!/usr/bin/env bash
-# BraboVPS Manager 2.1.0 - codigo original, todos os modulos proprios
+# BraboVPS Manager 2.2.0 - distribuicao protegida (codigo ofuscado + integridade)
 # Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
-# SSH, protocolos, FastDNS, BHTTP e HCR proprios, painel, bot, firewall,
-# diagnostico e backup. Sem dependencia de instalador de terceiros:
-# somente pacotes oficiais Debian/Ubuntu (apt) e o motor dnstt livre
-# (CC0), compilado da fonte oficial. Tudo sob controle do autor em
-# https://github.com/allsourcesbroficial/brabovps-manager
+# Alterar este arquivo quebra a conferencia SHA-256 e ele se recusa a rodar.
+# Atualizacoes sao conferidas por assinatura Ed25519 do autor.
 set -uo pipefail
-VERSAO="2.1.0"; AUTOR="@VEM_BRABO"; CANAL="https://t.me/allsourcesbr_canal"
-REPO_RAW="https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main"
-BASE="/etc/brabovps"; DADOS="$BASE/dados"; LOG="/var/log/brabovps.log"
-MODULOS="/opt/brabovps/modulos"
-SIMULAR=0; SEM_COR=0; ACAO=""
-while [ $# -gt 0 ]; do case "$1" in
- --simular|--sim) SIMULAR=1;;
- --sem-cor) SEM_COR=1;;
- --ajuda|-h|--status|--verificar|--instalar|--bhttp|--fastdns|--hcr)
-   [ -z "$ACAO" ] || { echo "Opcoes conflitantes: $ACAO e $1" >&2; exit 2; }; ACAO="$1";;
- *) echo "Opcao desconhecida: $1" >&2; exit 2;;
-esac; shift; done
-if [ "$SEM_COR" = 1 ] || [ -n "${NO_COLOR:-}" ] || [ ! -t 1 ]; then C="";D="";G="";Y="";R="";N=""; else C=$'\033[36m';D=$'\033[1m';G=$'\033[32m';Y=$'\033[33m';R=$'\033[31m';N=$'\033[0m'; fi
-linha(){ printf '%s\n' "${C}════════════════════════════════════════════════════════════${N}"; }
-banner(){ clear 2>/dev/null || true; linha; printf '%s\n' "${D}${C}        ⚡  B R A B O  ⚡${N}"; printf '%s\n' "${Y}        VPS MANAGER  •  SSH • PROTOCOLOS • FASTDNS • BHTTP • HCR${N}"; printf '%s\n' "        Autor: ${D}$AUTOR${N}  •  Canal: $CANAL"; printf '%s\n' "        Versao $VERSAO  •  $(hostname 2>/dev/null)  •  $(date '+%d/%m/%Y %H:%M')"; linha; }
-ok(){ printf '%s\n' "${G}✓${N} $*"; }; aviso(){ printf '%s\n' "${Y}⚠${N} $*"; }; erro(){ printf '%s\n' "${R}✖${N} $*"; }
-pausa(){ [ "$SIMULAR" = 1 ] && return; [ -t 0 ] || return 0; printf '\nEnter para voltar...'; read -r _ </dev/tty 2>/dev/null || true; }
-pergunta(){ local p="$1" v=""; printf '%s' "${Y}➤${N} $p" >/dev/tty; read -r v </dev/tty || true; printf '%s' "$v"; }
-root_ok(){ [ "$(id -u)" = 0 ] || { erro "Execute com sudo: sudo brabovps"; return 1; }; }
-log(){ mkdir -p "$(dirname "$LOG")" 2>/dev/null || true; printf '%s %s\n' "$(date '+%F %T')" "$*" >>"$LOG" 2>/dev/null || true; }
-preparar(){ mkdir -p "$DADOS" "$MODULOS" /var/log; touch "$DADOS/usuarios.db" "$BASE/config.env"; chmod 700 "$BASE" "$DADOS"; chmod 600 "$DADOS/usuarios.db" "$BASE/config.env"; }
-servico_estado(){ systemctl is-active --quiet "$1" 2>/dev/null && printf '%s' "${G}ativo${N}" || printf '%s' "${R}parado${N}"; }
-porta_estado(){ ss -tuln 2>/dev/null | grep -qE "[:.]$1[[:space:]]" && printf '%s' "${G}ouvindo${N}" || printf '%s' "${R}fechada${N}"; }
-instalar_pacotes(){ root_ok || return 1; export DEBIAN_FRONTEND=noninteractive; if apt-get update -qq >>"$LOG" 2>&1 && apt-get install -y -qq "$@" >>"$LOG" 2>&1; then ok "Pacotes instalados: $*"; else erro "Falha nos pacotes ($*). Veja $LOG"; return 1; fi; }
-ip_publico(){ curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}'; }
-validar_usuario(){ [[ "$1" =~ ^[a-z_][a-z0-9_-]{2,30}$ ]]; }
-validar_dominio(){ [[ "$1" =~ ^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)+$ ]]; }
-senha_aleatoria(){ head -c 9 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
-
-status_geral(){ banner; printf '%s\n' "${D}ESTADO DA VPS${N}"; printf 'Sistema: '; . /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-Linux}"; echo "Kernel: $(uname -r)"; echo "Uptime: $(uptime -p 2>/dev/null)"; free -h | awk 'NR==2{print "RAM: "$3" usada de "$2}'; df -h / | awk 'NR==2{print "Disco: "$3" usado de "$2" ("$5")"}'; echo
- for s in ssh dropbear stunnel4 squid openvpn-server@server wg-quick@wg0 fail2ban brabovps-painel brabovps-bot brabovps-bhttp brabovps-hcr brabovps-fastdns badvpn-udpgw; do printf '%-26s %s\n' "$s" "$(servico_estado "$s")"; done
- echo; echo "Portas dos modulos:"; for p in 22 443 8443 3128 8081 8880 1194 51820 53 7300; do printf '  %-8s %s\n' "$p" "$(porta_estado "$p")"; done
- echo; ss -tulnp 2>/dev/null | head -25; pausa; }
-
-# ---------- Contas SSH ----------
-aplicar_limite(){ # limite de logins simultaneos via PAM limits
-  local u="$1" limite="$2"; sed -i "/^$u[[:space:]]\+hard[[:space:]]\+maxlogins/d" /etc/security/limits.conf 2>/dev/null || true
-  [ "$limite" -gt 0 ] 2>/dev/null && echo "$u hard maxlogins $limite" >>/etc/security/limits.conf; }
-criar_usuario(){ root_ok || return; preparar; local u p dias limite exp
- u=$(pergunta "Usuario SSH: "); validar_usuario "$u" || { erro "Usuario invalido."; pausa; return; }
- id "$u" >/dev/null 2>&1 && { erro "Ja existe."; pausa; return; }
- p=$(pergunta "Senha (Enter = gerar): "); [ -n "$p" ] || p=$(senha_aleatoria)
- [ ${#p} -ge 6 ] || { erro "Senha minima 6 caracteres."; pausa; return; }
- dias=$(pergunta "Dias de validade [30]: "); dias=${dias:-30}
- limite=$(pergunta "Limite de conexoes [1]: "); limite=${limite:-1}
- [[ "$dias" =~ ^[0-9]+$ && "$limite" =~ ^[0-9]+$ ]] || { erro "Dias/limite devem ser numeros."; pausa; return; }
- exp=$(date -d "+$dias days" +%F)
- useradd -m -s /bin/false -e "$exp" "$u" && echo "$u:$p" | chpasswd \
-  && printf '%s|%s|%s|%s\n' "$u" "$exp" "$limite" "$(date +%F)" >>"$DADOS/usuarios.db" \
-  && aplicar_limite "$u" "$limite" \
-  && ok "Usuario $u criado ate $exp (limite $limite). Senha: $p" || erro "Falha ao criar."
- log "criou usuario $u"; pausa; }
-listar_usuarios(){ banner; echo "${D}USUARIOS SSH (usuario|validade|limite|criado)${N}"
- [ -s "$DADOS/usuarios.db" ] && cat "$DADOS/usuarios.db" || aviso "Nenhum usuario registrado pelo BraboVPS."
- echo; echo "Sessoes SSH agora:"; ss -tnp 2>/dev/null | grep -E ':22[[:space:]]' | head -20; who 2>/dev/null || true; pausa; }
-acao_usuario(){ root_ok || return; local acao="$1" u; u=$(pergunta "Usuario: ")
- id "$u" >/dev/null 2>&1 || { erro "Nao existe."; pausa; return; }
- case "$acao" in
-  apagar) userdel -r "$u" 2>/dev/null; sed -i "/^$u|/d" "$DADOS/usuarios.db"; sed -i "/^$u[[:space:]]\+hard[[:space:]]\+maxlogins/d" /etc/security/limits.conf 2>/dev/null; ok "Apagado $u";;
-  bloquear) usermod -L "$u"; pkill -u "$u" 2>/dev/null || true; ok "Bloqueado $u";;
-  desbloquear) usermod -U "$u"; ok "Desbloqueado $u";;
-  senha) local p; p=$(pergunta "Nova senha (Enter = gerar): "); [ -n "$p" ] || p=$(senha_aleatoria); echo "$u:$p" | chpasswd && ok "Senha trocada: $p";;
-  renovar) local d; d=$(pergunta "Dias a partir de hoje [30]: "); d=${d:-30}; [[ "$d" =~ ^[0-9]+$ ]] || { erro "Dias devem ser numero."; pausa; return; }
-    local exp; exp=$(date -d "+$d days" +%F); chage -E "$exp" "$u"; usermod -U "$u" 2>/dev/null
-    awk -F'|' -v OFS='|' -v u="$u" -v e="$exp" '$1==u{$2=e} {print}' "$DADOS/usuarios.db" >"$DADOS/.tmp" && mv "$DADOS/.tmp" "$DADOS/usuarios.db"; ok "Renovado $u ate $exp";;
- esac; pausa; }
-menu_ssh(){ while true; do banner; cat <<EOF
-${D}CONTAS SSH${N}
- 1 Criar usuario        4 Bloquear
- 2 Listar usuarios      5 Desbloquear
- 3 Apagar usuario       6 Trocar senha
- 7 Renovar validade     0 Voltar
-EOF
- case "$(pergunta 'Escolha: ')" in 1)criar_usuario;;2)listar_usuarios;;3)acao_usuario apagar;;4)acao_usuario bloquear;;5)acao_usuario desbloquear;;6)acao_usuario senha;;7)acao_usuario renovar;;0)return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
-
-# ---------- Rede / NAT compartilhado ----------
-ativar_forward_nat(){ local rede="$1" iface
- sysctl -w net.ipv4.ip_forward=1 >/dev/null; grep -q '^net.ipv4.ip_forward=1' /etc/sysctl.conf 2>/dev/null || echo 'net.ipv4.ip_forward=1' >>/etc/sysctl.conf
- iface=$(ip route show default 2>/dev/null | awk '{print $5; exit}'); [ -n "$iface" ] || return 0
- if command -v iptables >/dev/null; then
-  iptables -t nat -C POSTROUTING -s "$rede" -o "$iface" -j MASQUERADE 2>/dev/null \
-   || iptables -t nat -A POSTROUTING -s "$rede" -o "$iface" -j MASQUERADE
-  iptables -C FORWARD -s "$rede" -j ACCEPT 2>/dev/null || iptables -A FORWARD -s "$rede" -j ACCEPT
-  iptables -C FORWARD -d "$rede" -m state --state RELATED,ESTABLISHED -j ACCEPT 2>/dev/null \
-   || iptables -A FORWARD -d "$rede" -m state --state RELATED,ESTABLISHED -j ACCEPT
- fi; }
-
-# ---------- Protocolos ----------
-proto_instalar(){ root_ok || return; local nome="$1"; case "$nome" in
- openssh) instalar_pacotes openssh-server || return; systemctl enable --now ssh && ok "OpenSSH ativo na porta 22";;
- dropbear) instalar_pacotes dropbear || return
-  cat >/etc/default/dropbear <<'EOF'
-NO_START=0
-DROPBEAR_PORT=443
-DROPBEAR_EXTRA_ARGS="-p 443"
-DROPBEAR_BANNER=""
-DROPBEAR_RECEIVE_WINDOW=65536
-EOF
-  systemctl enable --now dropbear && ok "Dropbear ativo na porta 443" || erro "Dropbear nao subiu: journalctl -u dropbear -n 20";;
- stunnel) instalar_pacotes stunnel4 openssl || return; mkdir -p /etc/stunnel
-  [ -f /etc/stunnel/brabovps.pem ] || openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
-    -keyout /etc/stunnel/brabovps.pem -out /etc/stunnel/brabovps.pem \
-    -subj "/CN=brabovps" -addext "subjectAltName=DNS:brabovps" >/dev/null 2>&1
-  chmod 600 /etc/stunnel/brabovps.pem
-  cat >/etc/stunnel/stunnel.conf <<'EOF'
-pid=/var/run/stunnel4.pid
-output=/var/log/stunnel4.log
-[ssh]
-accept=8443
-connect=127.0.0.1:22
-cert=/etc/stunnel/brabovps.pem
-EOF
-  sed -i 's/^ENABLED=.*/ENABLED=1/' /etc/default/stunnel4 2>/dev/null || echo 'ENABLED=1' >>/etc/default/stunnel4
-  systemctl enable --now stunnel4 && ok "Stunnel SSH ativo na porta 8443" || erro "Stunnel nao subiu: journalctl -u stunnel4 -n 20";;
- squid) instalar_pacotes squid || return; cp -n /etc/squid/squid.conf /etc/squid/squid.conf.bak 2>/dev/null || true
-  cat >/etc/squid/squid.conf <<'EOF'
-http_port 3128
-acl localnet src 127.0.0.1/32 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
-acl SSL_ports port 443
-acl Safe_ports port 80 443 3128
-http_access deny !Safe_ports
-http_access deny CONNECT !SSL_ports
-http_access allow localnet
-http_access deny all
-cache deny all
-forwarded_for off
-EOF
-  systemctl enable --now squid && ok "Squid ativo na porta 3128 (somente redes locais; nao e proxy aberto)" || erro "Squid nao subiu: journalctl -u squid -n 20";;
- wireguard) wireguard_instalar;;
- openvpn) openvpn_instalar;;
- badvpn) badvpn_instalar;;
- esac; pausa; }
-
-wireguard_instalar(){ instalar_pacotes wireguard qrencode iptables || return
- mkdir -p /etc/wireguard; chmod 700 /etc/wireguard
- [ -f /etc/wireguard/server.key ] || { umask 077; wg genkey >/etc/wireguard/server.key; wg pubkey </etc/wireguard/server.key >/etc/wireguard/server.pub; }
- [ -f "$DADOS/wg-clientes.db" ] || touch "$DADOS/wg-clientes.db"; chmod 600 "$DADOS/wg-clientes.db"
- cat >/etc/wireguard/wg0.conf <<EOF
-[Interface]
-Address = 10.66.66.1/24
-ListenPort = 51820
-PrivateKey = $(cat /etc/wireguard/server.key)
-EOF
- while IFS='|' read -r nome ip pub; do [ -n "$nome" ] && cat >>/etc/wireguard/wg0.conf <<EOF
-
-[Peer]
-# $nome
-PublicKey = $pub
-AllowedIPs = $ip/32
-EOF
- done <"$DADOS/wg-clientes.db"
- chmod 600 /etc/wireguard/wg0.conf; ativar_forward_nat 10.66.66.0/24
- systemctl enable --now wg-quick@wg0 && ok "WireGuard ativo UDP 51820. Chave publica: $(cat /etc/wireguard/server.pub)" || erro "WireGuard nao subiu: journalctl -u wg-quick@wg0 -n 20"; }
-wireguard_cliente(){ root_ok || return; [ -f /etc/wireguard/server.pub ] || { aviso "Instale o WireGuard primeiro (Protocolos > 5)."; pausa; return; }
- local nome; nome=$(pergunta "Nome do cliente: "); validar_usuario "$nome" || { erro "Nome invalido."; pausa; return; }
- grep -q "^$nome|" "$DADOS/wg-clientes.db" 2>/dev/null && { erro "Cliente ja existe."; pausa; return; }
- local n ip priv pub dir
- n=$(( $(wc -l <"$DADOS/wg-clientes.db") + 2 )); ip="10.66.66.$n"
- priv=$(wg genkey); pub=$(echo "$priv" | wg pubkey)
- echo "$nome|$ip|$pub" >>"$DADOS/wg-clientes.db"
- dir="/root/brabovps-wireguard-$nome"; mkdir -p "$dir"; chmod 700 "$dir"
- cat >"$dir/$nome.conf" <<EOF
-[Interface]
-PrivateKey = $priv
-Address = $ip/32
-DNS = 1.1.1.1
-
-[Peer]
-PublicKey = $(cat /etc/wireguard/server.pub)
-Endpoint = $(ip_publico):51820
-AllowedIPs = 0.0.0.0/0
-PersistentKeepalive = 25
-EOF
- chmod 600 "$dir/$nome.conf"
- command -v qrencode >/dev/null && qrencode -t ansiutf8 <"$dir/$nome.conf"
- wireguard_instalar >/dev/null; ok "Cliente WireGuard $nome criado: $dir/$nome.conf (IP $ip)"; pausa; }
-
-openvpn_instalar(){ instalar_pacotes openvpn easy-rsa iptables || return
- local pki=/etc/openvpn/easy-rsa
- if [ ! -f "$pki/pki/ca.crt" ]; then
-  rm -rf "$pki"; make-cadir "$pki" 2>/dev/null || cp -r /usr/share/easy-rsa "$pki"
-  cd "$pki" || return; ./easyrsa --batch init-pki >>"$LOG" 2>&1
-  EASYRSA_BATCH=1 ./easyrsa --batch build-ca nopass >>"$LOG" 2>&1
-  EASYRSA_BATCH=1 ./easyrsa --batch build-server-full server nopass >>"$LOG" 2>&1
-  EASYRSA_BATCH=1 ./easyrsa --batch gen-dh >>"$LOG" 2>&1
-  openvpn --genkey secret "$pki/ta.key" 2>/dev/null || openvpn --genkey --secret "$pki/ta.key"
-  cd - >/dev/null || true
- fi
- mkdir -p /etc/openvpn/server
- cat >/etc/openvpn/server/server.conf <<EOF
-port 1194
-proto udp
-dev tun
-ca $pki/pki/ca.crt
-cert $pki/pki/issued/server.crt
-key $pki/pki/private/server.key
-dh $pki/pki/dh.pem
-tls-auth $pki/ta.key 0
-server 10.88.88.0 255.255.255.0
-push "redirect-gateway def1 bypass-dhcp"
-push "dhcp-option DNS 1.1.1.1"
-keepalive 10 120
-cipher AES-256-GCM
-auth SHA256
-persist-key
-persist-tun
-status /var/log/openvpn-status.log
-verb 3
-explicit-exit-notify 1
-EOF
- ativar_forward_nat 10.88.88.0/24
- systemctl enable --now openvpn-server@server \
-  && ok "OpenVPN ativo UDP 1194. Gere clientes em Protocolos > 9." \
-  || erro "OpenVPN nao subiu: journalctl -u openvpn-server@server -n 30"; }
-openvpn_cliente(){ root_ok || return; local pki=/etc/openvpn/easy-rsa
- [ -f "$pki/pki/ca.crt" ] || { aviso "Instale o OpenVPN primeiro (Protocolos > 6)."; pausa; return; }
- local nome; nome=$(pergunta "Nome do cliente: "); validar_usuario "$nome" || { erro "Nome invalido."; pausa; return; }
- if [ ! -f "$pki/pki/issued/$nome.crt" ]; then
-  (cd "$pki" && EASYRSA_BATCH=1 ./easyrsa --batch build-client-full "$nome" nopass >>"$LOG" 2>&1) \
-   || { erro "Falha ao gerar certificado. Veja $LOG"; pausa; return; }
- fi
- local dir="/root/brabovps-openvpn-$nome"; mkdir -p "$dir"; chmod 700 "$dir"
- { cat <<EOF
-client
-dev tun
-proto udp
-remote $(ip_publico) 1194
-resolv-retry infinite
-nobind
-persist-key
-persist-tun
-cipher AES-256-GCM
-auth SHA256
-key-direction 1
-verb 3
-<ca>
-EOF
- cat "$pki/pki/ca.crt"; echo "</ca>"; echo "<cert>"; cat "$pki/pki/issued/$nome.crt"; echo "</cert>"
- echo "<key>"; cat "$pki/pki/private/$nome.key"; echo "</key>"
- echo "<tls-auth>"; cat "$pki/ta.key"; echo "</tls-auth>"
- } >"$dir/$nome.ovpn"; chmod 600 "$dir/$nome.ovpn"
- ok "Cliente OpenVPN criado: $dir/$nome.ovpn"; pausa; }
-
-badvpn_instalar(){
- if apt-cache show badvpn >/dev/null 2>&1; then instalar_pacotes badvpn || return
- else aviso "Pacote badvpn nao disponivel nesta distro (ative o repositorio universe). Nada baixado de fonte nao confiavel."; return; fi
- local bin; bin=$(command -v badvpn-udpgw || echo /usr/bin/badvpn-udpgw)
- cat >/etc/systemd/system/badvpn-udpgw.service <<EOF
-[Unit]
-Description=BraboVPS BadVPN UDPGW - Autor: $AUTOR
-After=network.target
-[Service]
-ExecStart=$bin --listen-addr 127.0.0.1:7300 --max-clients 500 --max-connections-for-client 50
-Restart=always
-[Install]
-WantedBy=multi-user.target
-EOF
- systemctl daemon-reload; systemctl enable --now badvpn-udpgw \
-  && ok "BadVPN UDPGW ativo em 127.0.0.1:7300 (acesso via tunel SSH)" \
-  || erro "BadVPN nao subiu: journalctl -u badvpn-udpgw -n 20"; }
-
-proto_acao(){ root_ok || return; local s="$1" a="$2"; systemctl "$a" "$s" 2>/dev/null && ok "$s: $a concluido" || erro "Falha em $s ($a)"; pausa; }
-menu_protocolos(){ while true; do banner; cat <<EOF
-${D}PROTOCOLOS${N}  (instalar / estado)
- 1 OpenSSH 22         $(servico_estado ssh)
- 2 Dropbear 443       $(servico_estado dropbear)
- 3 Stunnel 8443       $(servico_estado stunnel4)
- 4 Squid 3128         $(servico_estado squid)
- 5 WireGuard 51820    $(servico_estado wg-quick@wg0)
- 6 OpenVPN 1194       $(servico_estado openvpn-server@server)
- 7 BadVPN UDPGW 7300  $(servico_estado badvpn-udpgw)
- 8 Novo cliente WireGuard (QR Code)
- 9 Novo cliente OpenVPN (.ovpn)
-10 Reiniciar um servico
- 0 Voltar
-EOF
- case "$(pergunta 'Escolha: ')" in 1)proto_instalar openssh;;2)proto_instalar dropbear;;3)proto_instalar stunnel;;4)proto_instalar squid;;5)proto_instalar wireguard;;6)proto_instalar openvpn;;7)proto_instalar badvpn;;8)wireguard_cliente;;9)openvpn_cliente;;10)local s; s=$(pergunta "Servico: "); proto_acao "$s" restart;;0)return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
-
-# ---------- FastDNS proprio (modulo do autor) ----------
-garantir_modulo_fastdns(){
-  [ -f "$MODULOS/instalar-fastdns.sh" ] && return 0
-  local local_mod; local_mod="$(dirname "$0")/modulos/instalar-fastdns.sh"
-  mkdir -p "$MODULOS"
-  if [ -f "$local_mod" ]; then install -m 755 "$local_mod" "$MODULOS/instalar-fastdns.sh";
-  else curl -fsSL "$REPO_RAW/modulos/instalar-fastdns.sh" -o "$MODULOS/instalar-fastdns.sh" && chmod 755 "$MODULOS/instalar-fastdns.sh"; fi
-  [ -f "$MODULOS/instalar-fastdns.sh" ]; }
-menu_fastdns(){ garantir_modulo_fastdns || { erro "Modulo FastDNS nao encontrado."; pausa; return; }
-  bash "$MODULOS/instalar-fastdns.sh" --gerenciar; }
-
-# ---------- BHTTP proprio (servidor BHP1/BHP2 embutido) ----------
-escrever_bhttp(){ mkdir -p "$MODULOS"; cat >"$MODULOS/bhttp-server.py" <<'BHTTPPY'
-#!/usr/bin/env python3
-# BHTTP Server (BHP1/BHP2) - implementacao original do BraboVPS Manager
-# Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
-# Ponte BHTTP -> SSH local. Sem dependencia de instalador de terceiros:
-# somente biblioteca padrao do Python 3.
-#
-# Formato no fio (compativel com o cliente BhttpClient do autor):
-#   frame cliente->servidor: [mode:1][sessionId:16][seq:8 BE][value:4 BE][payload]
-#   payload mascarado com keystream SHA-256(sessionId|mode|seq|direcao|contador)
-#   resposta servidor->cliente: [status:1][len:4 BE][body]
-#   modes: 0=PROBE 1=UPLOAD 2=DOWNLOAD 3=BATCH 4=ACK 5=LANE
-#   status: 0=OK 1=ERRO 2=DATA (body = [dataLen:4 BE][dados mascarados])
-import argparse
-import hashlib
-import socket
-import struct
-import sys
-import threading
-import time
-
-PROBE, UPLOAD, DOWNLOAD, BATCH, ACK, LANE = 0, 1, 2, 3, 4, 5
-STATUS_OK, STATUS_ERROR, STATUS_DATA = 0, 1, 2
-MAX_PAYLOAD = 512 * 1024 + 64
-SESSION_TTL = 1800
-
-
-def crypt(data, sid, mode, seq, response):
-    if not data:
-        return data
-    seed = sid + bytes([mode]) + struct.pack(">q", seq) + bytes([1 if response else 0])
-    out = bytearray(len(data))
-    counter = 0
-    offset = 0
-    while offset < len(data):
-        key = hashlib.sha256(seed + struct.pack(">i", counter)).digest()
-        end = min(offset + 32, len(data))
-        for i in range(offset, end):
-            out[i] = data[i] ^ key[i - offset]
-        offset = end
-        counter += 1
-    return bytes(out)
-
-
-class Session:
-    def __init__(self, sid, target_host, target_port):
-        self.sid = sid
-        self.sock = socket.create_connection((target_host, target_port), timeout=15)
-        self.sock.settimeout(None)
-        self.buf = bytearray()
-        self.cond = threading.Condition()
-        self.closed = False
-        self.last = time.time()
-        threading.Thread(target=self._reader, daemon=True).start()
-
-    def _reader(self):
-        try:
-            while True:
-                data = self.sock.recv(65536)
-                if not data:
-                    break
-                with self.cond:
-                    self.buf += data
-                    self.cond.notify_all()
-        except OSError:
-            pass
-        with self.cond:
-            self.closed = True
-            self.cond.notify_all()
-
-    def write(self, data):
-        self.last = time.time()
-        self.sock.sendall(data)
-
-    def read_upto(self, n, timeout):
-        """Espera ate timeout por dados; devolve ate n bytes (pode ser vazio)."""
-        deadline = time.time() + timeout
-        with self.cond:
-            while not self.buf and not self.closed:
-                remaining = deadline - time.time()
-                if remaining <= 0:
-                    break
-                self.cond.wait(remaining)
-            out = bytes(self.buf[:n])
-            del self.buf[:n]
-            self.last = time.time()
-            return out
-
-    def close(self):
-        self.closed = True
-        try:
-            self.sock.close()
-        except OSError:
-            pass
-
-
-class Server:
-    def __init__(self, host, port, target_host, target_port):
-        self.host, self.port = host, port
-        self.target_host, self.target_port = target_host, target_port
-        self.sessions = {}
-        self.lock = threading.Lock()
-
-    def get_session(self, sid, create=True):
-        with self.lock:
-            s = self.sessions.get(sid)
-            if s is not None and s.closed:
-                del self.sessions[sid]
-                s = None
-            if s is None and create:
-                s = Session(sid, self.target_host, self.target_port)
-                self.sessions[sid] = s
-            return s
-
-    def gc(self):
-        while True:
-            time.sleep(120)
-            now = time.time()
-            with self.lock:
-                for sid in [k for k, s in self.sessions.items()
-                            if s.closed or now - s.last > SESSION_TTL]:
-                    self.sessions.pop(sid).close()
-
-    @staticmethod
-    def recv_exact(conn, n):
-        data = bytearray()
-        while len(data) < n:
-            chunk = conn.recv(n - len(data))
-            if not chunk:
-                raise ConnectionError("conexao fechada")
-            data += chunk
-        return bytes(data)
-
-    @staticmethod
-    def send_resp(conn, status, body=b""):
-        conn.sendall(bytes([status]) + struct.pack(">i", len(body)) + body)
-
-    def http_cover(self, conn, first):
-        """Se o cliente mandou payload HTTP, responde a cobertura e consome
-        os cabecalhos. Devolve os bytes ja lidos do primeiro frame (se o
-        primeiro byte ja era um mode BHTTP valido)."""
-        if first[0] <= LANE:
-            return first
-        data = bytearray(first)
-        conn.settimeout(10)
-        while b"\r\n\r\n" not in data and len(data) < 65536:
-            chunk = conn.recv(4096)
-            if not chunk:
-                break
-            data += chunk
-        conn.settimeout(None)
-        conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n"
-                     b"Connection: keep-alive\r\n\r\n")
-        # bytes apos o fim dos cabecalhos ja pertencem ao primeiro frame
-        idx = data.find(b"\r\n\r\n")
-        return bytes(data[idx + 4:]) if idx >= 0 else b""
-
-    def handle(self, conn, addr):
-        pending = b""
-        try:
-            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            first = conn.recv(1)
-            if not first:
-                return
-            pending = self.http_cover(conn, first)
-            while True:
-                header = pending + self.recv_exact(conn, 29 - len(pending)) \
-                    if len(pending) < 29 else pending[:29]
-                extra = pending[29:] if len(pending) > 29 else b""
-                pending = b""
-                mode = header[0]
-                sid = header[1:17]
-                seq = struct.unpack(">q", header[17:25])[0]
-                value = struct.unpack(">i", header[25:29])[0]
-                if mode > LANE or value < 0 or value > MAX_PAYLOAD:
-                    self.send_resp(conn, STATUS_ERROR, b"frame invalido")
-                    return
-                payload = extra
-                if len(payload) < value:
-                    payload += self.recv_exact(conn, value - len(payload))
-                pending = payload[value:]
-                payload = payload[:value]
-                clear = crypt(payload, sid, mode, seq, False)
-
-                if mode == PROBE:
-                    magic = b"BHP2" if clear[:4] == b"BHP2" else b"BHP1"
-                    resp = magic + bytes([2 if magic == b"BHP2" else 1]) + b"\x00" * 5
-                    self.send_resp(conn, STATUS_OK, crypt(resp, sid, PROBE, seq, True))
-                elif mode == LANE:
-                    self.get_session(sid)
-                    resp = b"BOK2" + clear[4:12].ljust(8, b"\x00")
-                    self.send_resp(conn, STATUS_OK, crypt(resp, sid, LANE, seq, True))
-                elif mode == UPLOAD:
-                    session = self.get_session(sid)
-                    if clear:
-                        session.write(clear)
-                    self.send_resp(conn, STATUS_OK)
-                elif mode == BATCH:
-                    session = self.get_session(sid)
-                    chunk = struct.unpack(">i", clear[0:4])[0] if len(clear) >= 4 else 32768
-                    count = struct.unpack(">h", clear[4:6])[0] if len(clear) >= 6 else 4
-                    chunk = max(1, min(chunk, 512 * 1024))
-                    count = max(1, min(count, 16))
-                    for i in range(count):
-                        # primeira fatia espera um pouco; as demais sao imediatas
-                        data = session.read_upto(chunk, 2.0 if i == 0 else 0)
-                        body = struct.pack(">i", len(data)) + \
-                            crypt(data, sid, BATCH, seq + i, True)
-                        self.send_resp(conn, STATUS_DATA, body)
-                elif mode == DOWNLOAD:
-                    session = self.get_session(sid)
-                    data = session.read_upto(32768, 2.0)
-                    body = struct.pack(">i", len(data)) + \
-                        crypt(data, sid, DOWNLOAD, seq, True)
-                    self.send_resp(conn, STATUS_DATA, body)
-                elif mode == ACK:
-                    self.send_resp(conn, STATUS_OK)
-        except (ConnectionError, OSError, struct.error) as exc:
-            print(f"[bhttp] {addr}: {exc}", flush=True)
-        finally:
-            try:
-                conn.close()
-            except OSError:
-                pass
-
-    def serve(self):
-        threading.Thread(target=self.gc, daemon=True).start()
-        srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        srv.bind((self.host, self.port))
-        srv.listen(256)
-        print(f"[bhttp] ouvindo {self.host}:{self.port} -> "
-              f"{self.target_host}:{self.target_port}", flush=True)
-        while True:
-            conn, addr = srv.accept()
-            threading.Thread(target=self.handle, args=(conn, addr),
-                             daemon=True).start()
-
-
-def main():
-    ap = argparse.ArgumentParser(description="BHTTP Server - Autor: @VEM_BRABO")
-    ap.add_argument("--host", default="0.0.0.0")
-    ap.add_argument("--port", type=int, default=8081)
-    ap.add_argument("--target-host", default="127.0.0.1")
-    ap.add_argument("--target-port", type=int, default=22)
-    args = ap.parse_args()
-    Server(args.host, args.port, args.target_host, args.target_port).serve()
-
-
-if __name__ == "__main__":
-    sys.exit(main())
-BHTTPPY
-chmod 755 "$MODULOS/bhttp-server.py"; }
-bhttp_cfg(){ grep -E "^$1=" "$BASE/bhttp.env" 2>/dev/null | head -1 | cut -d= -f2-; }
-bhttp_exportar(){ root_ok || return; [ -f "$BASE/bhttp.env" ] || { aviso "BHTTP ainda nao instalado."; pausa; return; }
- local dir="/root/brabovps-bhttp-perfis-$(date +%F-%H%M%S)"; mkdir -p "$dir"; chmod 700 "$dir"
- cat >"$dir/bhttp-perfil.json" <<EOF
-{
-  "tipo": "bhttp-bhp2-ssh",
-  "autor": "$AUTOR",
-  "canal": "$CANAL",
-  "host": "$(bhttp_cfg HOST)",
-  "porta": 8081,
-  "versao": 2,
-  "usuario": "$(bhttp_cfg USUARIO)",
-  "senha": "$(bhttp_cfg SENHA)",
-  "payload": "GET http://[host_port]/ HTTP/1.1[crlf]Host: [host][crlf][crlf]",
-  "sni": ""
-}
-EOF
- cat >"$dir/LEIA-ME.txt" <<EOF
-BHTTP (BHP2 + SSH) - Autor: $AUTOR
-No BhttpClient preencha host, porta 8081, usuario e senha do
-arquivo bhttp-perfil.json, versao BHP2. Payload e opcional.
-Este perfil contem a senha. Nao poste em grupo publico.
-EOF
- chmod 600 "$dir"/*; ok "Perfis BHTTP exportados: $dir"; aviso "Contem a senha. Nao poste em grupo publico."; pausa; }
-bhttp_instalar(){ root_ok || return; preparar; instalar_pacotes python3 curl ca-certificates iproute2 || { pausa; return; }
- local host; host=$(pergunta "Host BHTTP (dominio ou IPv4 da VPS) [$(ip_publico)]: "); host=${host:-$(ip_publico)}
- case "$host" in ""|*" "*|*"://"*|*"/"*) erro "Host invalido. Use dominio ou IPv4, sem https://"; pausa; return;; esac
- local usuario senha; usuario=$(bhttp_cfg USUARIO); usuario=${usuario:-bhttp}
- senha=$(bhttp_cfg SENHA); [ -n "$senha" ] || senha=$(senha_aleatoria)
- if id "$usuario" >/dev/null 2>&1; then echo "$usuario:$senha" | chpasswd; else useradd -m -s /bin/false "$usuario" && echo "$usuario:$senha" | chpasswd; fi
- printf 'HOST=%s\nUSUARIO=%s\nSENHA=%s\n' "$host" "$usuario" "$senha" >"$BASE/bhttp.env"; chmod 600 "$BASE/bhttp.env"
- escrever_bhttp
- cat >/etc/systemd/system/brabovps-bhttp.service /etc/systemd/system/brabovps-hcr.service <<EOF
-[Unit]
-Description=BraboVPS BHTTP Server (BHP1/BHP2) - Autor: $AUTOR
-After=network.target ssh.service
-[Service]
-ExecStart=/usr/bin/python3 $MODULOS/bhttp-server.py --host 0.0.0.0 --port 8081 --target-host 127.0.0.1 --target-port 22
-Restart=always
-RestartSec=3
-[Install]
-WantedBy=multi-user.target
-EOF
- systemctl daemon-reload; systemctl enable --now brabovps-bhttp \
-  || { erro "BHTTP nao subiu: journalctl -u brabovps-bhttp -n 30"; pausa; return; }
- if command -v ufw >/dev/null && ufw status 2>/dev/null | grep -qi "Status: active"; then ufw allow 8081/tcp; ok "UFW liberou 8081/tcp"; fi
- aviso "Libere tambem 8081/TCP no firewall/painel do provedor da VPS."
- sleep 1; ss -tlnp 2>/dev/null | grep -E ':8081[[:space:]]' && ok "BHTTP proprio ativo na porta 8081 (BHP1+BHP2 -> SSH)" || erro "Nada ouvindo na 8081."
- bhttp_exportar; }
-menu_bhttp(){ while true; do banner; cat <<EOF
-${D}BHTTP PROPRIO${N}  Autor: $AUTOR  •  Porta 8081/TCP  •  $(servico_estado brabovps-bhttp)
- 1 Instalar BHTTP (host proprio)
- 2 Estado e verificacao
- 3 Exportar perfis do cliente
- 4 Trocar usuario e gerar nova senha
- 5 Reiniciar BHTTP
- 6 Atualizar servidor BHTTP (repo do autor)
- 7 Desativar BHTTP
- 0 Voltar
-EOF
- case "$(pergunta 'Escolha: ')" in
- 1)bhttp_instalar;;
- 2) printf 'Servico: %s\n' "$(servico_estado brabovps-bhttp)"; ss -tlnp 2>/dev/null | grep -E ':8081[[:space:]]' || aviso "Nada ouvindo na porta 8081."; pausa;;
- 3)bhttp_exportar;;
- 4) root_ok || continue; [ -f "$BASE/bhttp.env" ] || { aviso "BHTTP ainda nao instalado."; pausa; continue; }
-    local u p; u=$(pergunta "Novo usuario BHTTP: "); validar_usuario "$u" || { erro "Usuario invalido."; pausa; continue; }
-    p=$(senha_aleatoria)
-    if id "$u" >/dev/null 2>&1; then echo "$u:$p" | chpasswd; else useradd -m -s /bin/false "$u" && echo "$u:$p" | chpasswd; fi
-    sed -i "s/^USUARIO=.*/USUARIO=$u/;s/^SENHA=.*/SENHA=$p/" "$BASE/bhttp.env"
-    ok "Usuario/senha BHTTP trocados. Senha antiga invalidada."; bhttp_exportar;;
- 5) root_ok && systemctl restart brabovps-bhttp && ok "BHTTP reiniciado"; pausa;;
- 6) root_ok || continue; if curl -fsSL "$REPO_RAW/modulos/bhttp-server.py" -o "$MODULOS/bhttp-server.py" && python3 -m py_compile "$MODULOS/bhttp-server.py"; then systemctl restart brabovps-bhttp; ok "BHTTP atualizado pelo repo do autor."; else erro "Falha ao atualizar BHTTP."; fi; pausa;;
- 7) root_ok || continue; local c; c=$(pergunta "Digite DESATIVAR para desligar o BHTTP: ")
-    [ "$c" = DESATIVAR ] && systemctl disable --now brabovps-bhttp && ok "BHTTP desativado" || aviso "Cancelado."; pausa;;
- 0)return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
-
-# ---------- HCR proprio (servidor HCR v1 embutido) ----------
-escrever_hcr(){ mkdir -p "$MODULOS"; cat >"$MODULOS/hcr-server.py" <<'HCRPY'
-#!/usr/bin/env python3
-# HCR Server - implementacao original do BraboVPS Manager
-# Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
-# Ponte HCR (HTTP/Custom Relay) -> SSH local, para clientes compativeis
-# (ex.: HTTP Custom com transporte HCR). Somente biblioteca padrao do
-# Python 3. Sem dependencia de instalador ou binario de terceiros.
-#
-# Formato no fio (fatos publicos do protocolo HCR v1):
-#   requisicao: [code:1][versao:1=1][sessionId:16][authKey:32]
-#               [seq:8 BE][payloadLen:4 BE][payload mascarado]  (62 bytes)
-#   resposta:   [status:1][versao:1=1][seq:8 BE][payloadLen:4 BE]
-#               [payload mascarado]                              (14 bytes)
-#   codes: 1=CONNECT 2=DATA(upload) 3=POLL(download) 4=ACK 5=CLOSE 6=PING
-#   status: 0=OK 1=POLL_DATA 2=POLL_TIMEOUT 3=CLOSED 4=ERROR
-#   mascara: keystream SHA-256 em modo CTR; semente de 30 bytes =
-#     sessionId(16) + code(1) + seq BE(8) + direcao(1: 1=req, 2=resp)
-#     + contador BE(4, comeca em 0, +1 a cada bloco de 32 bytes)
-#   POLL: payload de 2 bytes BE = maxChunks (registros de ate 16 KiB).
-#   seq e o offset do fluxo: DATA carrega o offset do upload; POLL pede
-#   a partir do offset do download; ACK confirma ate o offset.
-# O authKey nao e conferido aqui: quem autentica e o SSH dentro do
-# tunel (usuario/senha da conta SSH), igual ao BHTTP proprio.
-import argparse
-import hashlib
-import socket
-import ssl
-import struct
-import sys
-import threading
-import time
-
-CONNECT, DATA, POLL, ACK, CLOSE, PING = 1, 2, 3, 4, 5, 6
-OK, POLL_DATA, POLL_TIMEOUT, CLOSED, ERROR = 0, 1, 2, 3, 4
-REQ_HEADER = 62
-MAX_PAYLOAD = 262144
-CHUNK = 16384
-SESSION_TTL = 1800
-POLL_WAIT = 25.0
-
-
-def mask(data, sid, code, seq, response):
-    if not data:
-        return data
-    seed = sid + bytes([code]) + struct.pack(">Q", seq) + \
-        bytes([2 if response else 1])
-    out = bytearray(len(data))
-    counter = 0
-    offset = 0
-    while offset < len(data):
-        key = hashlib.sha256(seed + struct.pack(">I", counter)).digest()
-        end = min(offset + 32, len(data))
-        for i in range(offset, end):
-            out[i] = data[i] ^ key[i - offset]
-        offset = end
-        counter += 1
-    return bytes(out)
-
-
-class Session:
-    """Fluxo entre o cliente HCR e o alvo (SSH local)."""
-
-    def __init__(self, sid, target_host, target_port):
-        self.sid = sid
-        self.sock = socket.create_connection((target_host, target_port),
-                                             timeout=15)
-        self.sock.settimeout(None)
-        self.buf = bytearray()      # download ainda nao confirmado
-        self.base = 0               # offset do primeiro byte de buf
-        self.up_next = 0            # proximo offset de upload esperado
-        self.cond = threading.Condition()
-        self.closed = False
-        self.last = time.time()
-        threading.Thread(target=self._reader, daemon=True).start()
-
-    def _reader(self):
-        try:
-            while True:
-                data = self.sock.recv(65536)
-                if not data:
-                    break
-                with self.cond:
-                    self.buf += data
-                    self.cond.notify_all()
-        except OSError:
-            pass
-        with self.cond:
-            self.closed = True
-            self.cond.notify_all()
-
-    def write(self, seq, data):
-        """Upload com offset: corta duplicado, aceita o restante."""
-        self.last = time.time()
-        if seq + len(data) <= self.up_next:
-            return self.up_next
-        if seq < self.up_next:
-            data = data[self.up_next - seq:]
-        if data:
-            self.sock.sendall(data)
-            self.up_next += len(data)
-        return self.up_next
-
-    def poll(self, seq, max_chunks, wait):
-        """Devolve lista de (offset, dados) a partir de seq."""
-        deadline = time.time() + wait
-        with self.cond:
-            while True:
-                start = max(seq, self.base)
-                avail = self.base + len(self.buf) - start
-                if avail > 0:
-                    out = []
-                    pos = start
-                    for _ in range(max(1, max_chunks)):
-                        piece = bytes(self.buf[pos - self.base:
-                                               pos - self.base + CHUNK])
-                        if not piece:
-                            break
-                        out.append((pos, piece))
-                        pos += len(piece)
-                    self.last = time.time()
-                    return out
-                if self.closed:
-                    return None
-                remaining = deadline - time.time()
-                if remaining <= 0:
-                    return []
-                self.cond.wait(remaining)
-
-    def ack(self, seq):
-        self.last = time.time()
-        with self.cond:
-            cut = min(max(seq - self.base, 0), len(self.buf))
-            if cut:
-                del self.buf[:cut]
-                self.base += cut
-
-    def close(self):
-        self.closed = True
-        try:
-            self.sock.close()
-        except OSError:
-            pass
-        with self.cond:
-            self.cond.notify_all()
-
-
-class Server:
-    def __init__(self, host, port, target_host, target_port,
-                 tls_cert=None, tls_key=None):
-        self.host, self.port = host, port
-        self.target_host, self.target_port = target_host, target_port
-        self.tls_cert, self.tls_key = tls_cert, tls_key
-        self.sessions = {}
-        self.lock = threading.Lock()
-
-    def get_session(self, sid, create=False):
-        with self.lock:
-            s = self.sessions.get(sid)
-            if s is not None and s.closed and not create:
-                return s
-            if s is None and create:
-                s = Session(sid, self.target_host, self.target_port)
-                self.sessions[sid] = s
-            return s
-
-    def drop_session(self, sid):
-        with self.lock:
-            s = self.sessions.pop(sid, None)
-        if s:
-            s.close()
-
-    def gc(self):
-        while True:
-            time.sleep(120)
-            now = time.time()
-            with self.lock:
-                dead = [k for k, s in self.sessions.items()
-                        if now - s.last > SESSION_TTL]
-                olds = [self.sessions.pop(k) for k in dead]
-            for s in olds:
-                s.close()
-
-    @staticmethod
-    def recv_exact(conn, n):
-        data = bytearray()
-        while len(data) < n:
-            chunk = conn.recv(n - len(data))
-            if not chunk:
-                raise ConnectionError("conexao fechada")
-            data += chunk
-        return bytes(data)
-
-    def send_resp(self, conn, sid, code, status, seq, payload=b""):
-        body = mask(payload, sid, code, seq, True)
-        conn.sendall(bytes([status, 1]) + struct.pack(">Q", seq) +
-                     struct.pack(">I", len(body)) + body)
-
-    def handle(self, conn, addr):
-        try:
-            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            while True:
-                header = self.recv_exact(conn, REQ_HEADER)
-                code, version = header[0], header[1]
-                sid = header[2:18]
-                seq = struct.unpack(">Q", header[50:58])[0]
-                plen = struct.unpack(">I", header[58:62])[0]
-                if version != 1 or not (CONNECT <= code <= PING) \
-                        or plen > MAX_PAYLOAD:
-                    self.send_resp(conn, sid, code, ERROR, seq,
-                                   b"frame invalido")
-                    return
-                payload = mask(self.recv_exact(conn, plen), sid, code,
-                               seq, False) if plen else b""
-
-                if code == CONNECT:
-                    try:
-                        self.get_session(sid, create=True)
-                    except OSError as exc:
-                        self.send_resp(conn, sid, code, ERROR, 0,
-                                       str(exc).encode())
-                        continue
-                    self.send_resp(conn, sid, code, OK, 0)
-                elif code == PING:
-                    s = self.get_session(sid)
-                    if s:
-                        s.last = time.time()
-                    self.send_resp(conn, sid, code, OK, seq)
-                elif code == CLOSE:
-                    self.drop_session(sid)
-                    self.send_resp(conn, sid, code, CLOSED, seq)
-                    return
-                else:
-                    s = self.get_session(sid)
-                    if s is None:
-                        self.send_resp(conn, sid, code, ERROR, seq,
-                                       b"sessao desconhecida")
-                        continue
-                    if code == DATA:
-                        try:
-                            nxt = s.write(seq, payload)
-                        except OSError:
-                            self.send_resp(conn, sid, code, CLOSED, seq)
-                            continue
-                        self.send_resp(conn, sid, code, OK, nxt)
-                    elif code == ACK:
-                        s.ack(seq)
-                        self.send_resp(conn, sid, code, OK, seq)
-                    elif code == POLL:
-                        max_chunks = struct.unpack(">H", payload[:2])[0] \
-                            if len(payload) >= 2 else 1
-                        max_chunks = max(1, min(max_chunks, 64))
-                        pieces = s.poll(seq, max_chunks, POLL_WAIT)
-                        if pieces is None:
-                            self.send_resp(conn, sid, code, CLOSED, seq)
-                        elif not pieces:
-                            self.send_resp(conn, sid, code,
-                                           POLL_TIMEOUT, seq)
-                        else:
-                            for off, piece in pieces:
-                                self.send_resp(conn, sid, code,
-                                               POLL_DATA, off, piece)
-        except (ConnectionError, OSError, struct.error) as exc:
-            print(f"[hcr] {addr}: {exc}", flush=True)
-        finally:
-            try:
-                conn.close()
-            except OSError:
-                pass
-
-    def serve(self):
-        threading.Thread(target=self.gc, daemon=True).start()
-        srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        srv.bind((self.host, self.port))
-        srv.listen(256)
-        ctx = None
-        if self.tls_cert:
-            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-            ctx.load_cert_chain(self.tls_cert, self.tls_key)
-        print(f"[hcr] ouvindo {self.host}:{self.port}"
-              f"{' (TLS)' if ctx else ''} -> "
-              f"{self.target_host}:{self.target_port}", flush=True)
-        while True:
-            conn, addr = srv.accept()
-            if ctx:
-                try:
-                    conn = ctx.wrap_socket(conn, server_side=True)
-                except (ssl.SSLError, OSError) as exc:
-                    print(f"[hcr] TLS {addr}: {exc}", flush=True)
-                    conn.close()
-                    continue
-            threading.Thread(target=self.handle, args=(conn, addr),
-                             daemon=True).start()
-
-
-def main():
-    ap = argparse.ArgumentParser(description="HCR Server - Autor: @VEM_BRABO")
-    ap.add_argument("--host", default="0.0.0.0")
-    ap.add_argument("--port", type=int, default=8880)
-    ap.add_argument("--target-host", default="127.0.0.1")
-    ap.add_argument("--target-port", type=int, default=22)
-    ap.add_argument("--tls-cert", default="")
-    ap.add_argument("--tls-key", default="")
-    args = ap.parse_args()
-    Server(args.host, args.port, args.target_host, args.target_port,
-           args.tls_cert or None, args.tls_key or None).serve()
-
-
-if __name__ == "__main__":
-    sys.exit(main())
-HCRPY
-chmod 755 "$MODULOS/hcr-server.py"; }
-hcr_cfg(){ grep -E "^$1=" "$BASE/hcr.env" 2>/dev/null | head -1 | cut -d= -f2-; }
-hcr_exportar(){ root_ok || return; [ -f "$BASE/hcr.env" ] || { aviso "HCR ainda nao instalado."; pausa; return; }
- local dir="/root/brabovps-hcr-perfis-$(date +%F-%H%M%S)"; mkdir -p "$dir"; chmod 700 "$dir"
- cat >"$dir/hcr-perfil.json" <<EOF
-{
-  "tipo": "hcr-ssh",
-  "autor": "$AUTOR",
-  "canal": "$CANAL",
-  "host": "$(hcr_cfg HOST)",
-  "porta": 8880,
-  "tls": "$(hcr_cfg TLS)",
-  "usuario": "$(hcr_cfg USUARIO)",
-  "senha": "$(hcr_cfg SENHA)"
-}
-EOF
- cat >"$dir/LEIA-ME.txt" <<EOF
-HCR + SSH - Autor: $AUTOR
-No HTTP Custom (transporte HCR) ou app compativel, preencha:
-host, porta 8880, usuario e senha do arquivo hcr-perfil.json.
-TLS: $(hcr_cfg TLS) (se "sim", ative o TLS/SSL no app).
-Sem payload HTTP: o HCR usa registros binarios proprios.
-Este perfil contem a senha. Nao poste em grupo publico.
-EOF
- chmod 600 "$dir"/*; ok "Perfis HCR exportados: $dir"; aviso "Contem a senha. Nao poste em grupo publico."; pausa; }
-hcr_instalar(){ root_ok || return; preparar; instalar_pacotes python3 curl ca-certificates iproute2 openssl || { pausa; return; }
- local host tls; host=$(pergunta "Host HCR (dominio ou IPv4 da VPS) [$(ip_publico)]: "); host=${host:-$(ip_publico)}
- case "$host" in ""|*" "*|*"://"*|*"/"*) erro "Host invalido. Use dominio ou IPv4, sem https://"; pausa; return;; esac
- tls=$(pergunta "Ativar TLS no HCR? [s/N]: "); case "$tls" in s|S|sim|SIM) tls=sim;; *) tls=nao;; esac
- local usuario senha; usuario=$(hcr_cfg USUARIO); usuario=${usuario:-hcr}
- senha=$(hcr_cfg SENHA); [ -n "$senha" ] || senha=$(senha_aleatoria)
- if id "$usuario" >/dev/null 2>&1; then echo "$usuario:$senha" | chpasswd; else useradd -m -s /bin/false "$usuario" && echo "$usuario:$senha" | chpasswd; fi
- printf 'HOST=%s\nUSUARIO=%s\nSENHA=%s\nTLS=%s\n' "$host" "$usuario" "$senha" "$tls" >"$BASE/hcr.env"; chmod 600 "$BASE/hcr.env"
- escrever_hcr
- local extra=""
- if [ "$tls" = sim ]; then
-  mkdir -p "$BASE/hcr-tls"; chmod 700 "$BASE/hcr-tls"
-  [ -f "$BASE/hcr-tls/cert.pem" ] || openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
-    -keyout "$BASE/hcr-tls/key.pem" -out "$BASE/hcr-tls/cert.pem" \
-    -subj "/CN=$host" -addext "subjectAltName=DNS:$host" >/dev/null 2>&1
-  chmod 600 "$BASE/hcr-tls/key.pem" "$BASE/hcr-tls/cert.pem"
-  extra=" --tls-cert $BASE/hcr-tls/cert.pem --tls-key $BASE/hcr-tls/key.pem"
- fi
- cat >/etc/systemd/system/brabovps-hcr.service <<EOF
-[Unit]
-Description=BraboVPS HCR Server (HTTP Custom Relay) - Autor: $AUTOR
-After=network.target ssh.service
-[Service]
-ExecStart=/usr/bin/python3 $MODULOS/hcr-server.py --host 0.0.0.0 --port 8880 --target-host 127.0.0.1 --target-port 22$extra
-Restart=always
-RestartSec=3
-[Install]
-WantedBy=multi-user.target
-EOF
- systemctl daemon-reload; systemctl enable --now brabovps-hcr \
-  || { erro "HCR nao subiu: journalctl -u brabovps-hcr -n 30"; pausa; return; }
- if command -v ufw >/dev/null && ufw status 2>/dev/null | grep -qi "Status: active"; then ufw allow 8880/tcp; ok "UFW liberou 8880/tcp"; fi
- aviso "Libere tambem 8880/TCP no firewall/painel do provedor da VPS."
- sleep 1; ss -tlnp 2>/dev/null | grep -E ':8880[[:space:]]' && ok "HCR proprio ativo na porta 8880 (TLS: $tls) -> SSH" || erro "Nada ouvindo na 8880."
- hcr_exportar; }
-menu_hcr(){ while true; do banner; cat <<EOF
-${D}HCR PROPRIO${N}  Autor: $AUTOR  •  Porta 8880/TCP  •  $(servico_estado brabovps-hcr)
- 1 Instalar HCR (host proprio, TLS opcional)
- 2 Estado e verificacao
- 3 Exportar perfis do cliente
- 4 Trocar usuario e gerar nova senha
- 5 Reiniciar HCR
- 6 Atualizar servidor HCR (repo do autor)
- 7 Desativar HCR
- 0 Voltar
-EOF
- case "$(pergunta 'Escolha: ')" in
- 1)hcr_instalar;;
- 2) printf 'Servico: %s\n' "$(servico_estado brabovps-hcr)"; ss -tlnp 2>/dev/null | grep -E ':8880[[:space:]]' || aviso "Nada ouvindo na porta 8880."; pausa;;
- 3)hcr_exportar;;
- 4) root_ok || continue; [ -f "$BASE/hcr.env" ] || { aviso "HCR ainda nao instalado."; pausa; continue; }
-    local u p; u=$(pergunta "Novo usuario HCR: "); validar_usuario "$u" || { erro "Usuario invalido."; pausa; continue; }
-    p=$(senha_aleatoria)
-    if id "$u" >/dev/null 2>&1; then echo "$u:$p" | chpasswd; else useradd -m -s /bin/false "$u" && echo "$u:$p" | chpasswd; fi
-    sed -i "s/^USUARIO=.*/USUARIO=$u/;s/^SENHA=.*/SENHA=$p/" "$BASE/hcr.env"
-    ok "Usuario/senha HCR trocados. Senha antiga invalidada."; hcr_exportar;;
- 5) root_ok && systemctl restart brabovps-hcr && ok "HCR reiniciado"; pausa;;
- 6) root_ok || continue; if curl -fsSL "$REPO_RAW/modulos/hcr-server.py" -o "$MODULOS/hcr-server.py" && python3 -m py_compile "$MODULOS/hcr-server.py"; then systemctl restart brabovps-hcr; ok "HCR atualizado pelo repo do autor."; else erro "Falha ao atualizar HCR."; fi; pausa;;
- 7) root_ok || continue; local c; c=$(pergunta "Digite DESATIVAR para desligar o HCR: ")
-    [ "$c" = DESATIVAR ] && systemctl disable --now brabovps-hcr && ok "HCR desativado" || aviso "Cancelado."; pausa;;
- 0)return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
-
-# ---------- Firewall ----------
-menu_firewall(){ while true; do banner; cat <<EOF
-${D}FIREWALL / SEGURANCA${N}
- 1 Instalar UFW + Fail2ban (regras dos modulos)
- 2 Ver regras UFW
- 3 Liberar porta
- 4 Bloquear porta
- 5 Estado Fail2ban
- 0 Voltar
-EOF
- case "$(pergunta 'Escolha: ')" in
- 1) root_ok || continue; instalar_pacotes ufw fail2ban || { pausa; continue; }
-    ufw allow OpenSSH; ufw allow 443/tcp; ufw allow 8443/tcp; ufw allow 8081/tcp; ufw allow 8880/tcp
-    ufw allow 1194/udp; ufw allow 51820/udp; ufw allow 53/udp
-    ufw --force enable; systemctl enable --now fail2ban; ok "Firewall ativo (Squid 3128 e UDPGW 7300 ficam locais)"; pausa;;
- 2) ufw status numbered 2>/dev/null || aviso "UFW nao instalado"; pausa;;
- 3) root_ok || continue; local p; p=$(pergunta "Porta/protocolo (ex 8080/tcp): "); ufw allow "$p"; pausa;;
- 4) root_ok || continue; local p; p=$(pergunta "Porta/protocolo: "); ufw deny "$p"; pausa;;
- 5) fail2ban-client status 2>/dev/null || aviso "Fail2ban parado"; pausa;;
- 0)return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
-
-# ---------- Diagnostico / Backup ----------
-diagnostico(){ banner; echo "${D}DIAGNOSTICO${N}"; echo "IP publico: $(ip_publico)"
- echo "DNS: $(getent hosts github.com >/dev/null && echo OK || echo FALHA)"
- ping -c2 -W2 1.1.1.1 2>/dev/null | tail -2; echo; ss -tuln; echo
- journalctl -p err -n 15 --no-pager 2>/dev/null || true; pausa; }
-backup(){ root_ok || return; preparar; local f="/root/brabovps-backup-$(date +%F-%H%M).tar.gz"
- tar -czf "$f" "$BASE" /etc/wireguard /etc/openvpn /etc/stunnel/stunnel.conf /etc/squid/squid.conf 2>/dev/null
- chmod 600 "$f"; ok "Backup completo (config + chaves): $f"; aviso "Guarde fora da VPS; contem segredos."; pausa; }
-
-# ---------- Painel web local + Bot Telegram (Python stdlib, original) ----------
-escrever_painel(){ mkdir -p /opt/brabovps; cat >/opt/brabovps/painel.py <<'PY'
-#!/usr/bin/env python3
-# Painel local BraboVPS - Autor: @VEM_BRABO
-import os, subprocess, html, hmac
-from http.server import BaseHTTPRequestHandler, HTTPServer
-from urllib.parse import urlparse, parse_qs
-TOKEN=os.environ.get("BRABOVPS_TOKEN","")
-def saida(cmd):
-    try: return subprocess.check_output(cmd,shell=True,text=True,timeout=8,stderr=subprocess.STDOUT)
-    except Exception as e: return str(e)
-class H(BaseHTTPRequestHandler):
-    def do_GET(self):
-        q=parse_qs(urlparse(self.path).query)
-        dado=self.headers.get("X-Token") or (q.get("token") or [""])[0]
-        if not TOKEN or not hmac.compare_digest(dado,TOKEN):
-            self.send_response(401); self.end_headers(); self.wfile.write(b"Token necessario"); return
-        corpo=f"""<html><head><meta charset=utf-8><title>BraboVPS</title>
-<style>body{{background:#071018;color:#e8f6ff;font-family:Arial;margin:30px}}h1{{color:#22d3ee}}.card{{background:#0d1b28;border:1px solid #164e63;border-radius:16px;padding:18px;margin:14px 0}}pre{{white-space:pre-wrap}}</style></head>
-<body><h1>⚡ BraboVPS Manager</h1><p>Autor: @VEM_BRABO • <a style=color:#facc15 href=https://t.me/allsourcesbr_canal>AllSources BR</a></p>
-<div class=card><h2>Sistema</h2><pre>{html.escape(saida('uptime; free -h; df -h /'))}</pre></div>
-<div class=card><h2>Servicos</h2><pre>{html.escape(saida('for s in ssh dropbear stunnel4 squid openvpn-server@server wg-quick@wg0 fail2ban brabovps-bhttp brabovps-hcr brabovps-fastdns badvpn-udpgw; do echo "$s: $(systemctl is-active $s 2>/dev/null)"; done'))}</pre></div>
-<div class=card><h2>Portas</h2><pre>{html.escape(saida('ss -tuln | head -30'))}</pre></div></body></html>"""
-        b=corpo.encode(); self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
-    def log_message(self,*a): pass
-HTTPServer(("127.0.0.1",8899),H).serve_forever()
-PY
-cat >/opt/brabovps/bot.py <<'PY'
-#!/usr/bin/env python3
-# Bot Telegram BraboVPS - Autor: @VEM_BRABO (somente admin autorizado)
-import os, json, time, urllib.request, subprocess
-TOKEN=os.environ["TELEGRAM_TOKEN"]; ADMIN=os.environ.get("TELEGRAM_ADMIN_ID","")
-def api(metodo,dados=None):
-    req=urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{metodo}",data=json.dumps(dados or {}).encode(),headers={"Content-Type":"application/json"})
-    return json.loads(urllib.request.urlopen(req,timeout=35).read())
-def enviar(chat,texto): api("sendMessage",{"chat_id":chat,"text":texto[:3900]})
-offset=0
-while True:
-    try:
-        for up in api("getUpdates",{"offset":offset,"timeout":25}).get("result",[]):
-            offset=up["update_id"]+1; msg=up.get("message") or {}; chat=str((msg.get("chat") or {}).get("id","")); texto=msg.get("text","")
-            if not ADMIN or chat!=ADMIN: continue
-            if texto.startswith("/status"): enviar(chat,subprocess.getoutput("uptime; free -h; df -h /; for s in ssh brabovps-bhttp brabovps-hcr brabovps-fastdns; do echo $s: $(systemctl is-active $s 2>/dev/null); done"))
-            elif texto.startswith("/usuarios"): enviar(chat,subprocess.getoutput("cat /etc/brabovps/dados/usuarios.db 2>/dev/null || echo nenhum"))
-            elif texto.startswith("/start"): enviar(chat,"⚡ BraboVPS Manager\nAutor: @VEM_BRABO\n/status /usuarios")
-    except Exception: time.sleep(5)
-PY
-chmod 700 /opt/brabovps/painel.py /opt/brabovps/bot.py; }
-instalar_painel(){ root_ok || return; preparar; instalar_pacotes python3 || { pausa; return; }; escrever_painel
- local token; token=$(head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n')
- printf 'BRABOVPS_TOKEN=%s\n' "$token" >"$BASE/painel.env"; chmod 600 "$BASE/painel.env"
- cat >/etc/systemd/system/brabovps-painel.service <<EOF
-[Unit]
-Description=BraboVPS Painel Local
-After=network.target
-[Service]
-EnvironmentFile=$BASE/painel.env
-ExecStart=/usr/bin/python3 /opt/brabovps/painel.py
-Restart=always
-[Install]
-WantedBy=multi-user.target
-EOF
- systemctl daemon-reload; systemctl enable --now brabovps-painel
- ok "Painel local: http://127.0.0.1:8899/?token=$token"; aviso "Acesse por tunel SSH; nao exponha a porta sem HTTPS."; pausa; }
-instalar_bot(){ root_ok || return; preparar; instalar_pacotes python3 || { pausa; return; }; escrever_painel
- aviso "Token fica somente na VPS, nunca no chat."
- local token admin; token=$(pergunta "Token do bot Telegram: "); admin=$(pergunta "Seu ID numerico Telegram: ")
- [ -n "$token" ] && [ -n "$admin" ] || { erro "Token e ID sao obrigatorios."; pausa; return; }
- printf 'TELEGRAM_TOKEN=%s\nTELEGRAM_ADMIN_ID=%s\n' "$token" "$admin" >"$BASE/bot.env"; chmod 600 "$BASE/bot.env"
- cat >/etc/systemd/system/brabovps-bot.service <<EOF
-[Unit]
-Description=BraboVPS Bot Telegram
-After=network.target
-[Service]
-EnvironmentFile=$BASE/bot.env
-ExecStart=/usr/bin/python3 /opt/brabovps/bot.py
-Restart=always
-[Install]
-WantedBy=multi-user.target
-EOF
- systemctl daemon-reload; systemctl enable --now brabovps-bot; ok "Bot ativo. Comandos: /start /status /usuarios"; pausa; }
-menu_painel_bot(){ while true; do banner; cat <<EOF
-${D}PAINEL + BOT${N}
- 1 Instalar painel web local  $(servico_estado brabovps-painel)
- 2 Instalar bot Telegram      $(servico_estado brabovps-bot)
- 0 Voltar
-EOF
- case "$(pergunta 'Escolha: ')" in 1)instalar_painel;;2)instalar_bot;;0)return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
-
-# ---------- Instalacao / atualizacao / verificacao ----------
-instalar_self(){ root_ok || return; preparar; instalar_pacotes curl ca-certificates iproute2 procps python3 || return
- mkdir -p "$MODULOS"
- local origem; origem="$(dirname "$0")/modulos"
- if [ -f "$origem/instalar-fastdns.sh" ]; then install -m 755 "$origem/instalar-fastdns.sh" "$MODULOS/instalar-fastdns.sh"
- else curl -fsSL "$REPO_RAW/modulos/instalar-fastdns.sh" -o "$MODULOS/instalar-fastdns.sh" && chmod 755 "$MODULOS/instalar-fastdns.sh"; fi
- escrever_bhttp; escrever_hcr
- if [ -f "$0" ] && [ "$0" != "/usr/local/bin/brabovps" ]; then install -m 755 "$0" /usr/local/bin/brabovps; fi
- ok "Comando instalado: brabovps (modulos em $MODULOS)"; aviso "Abra com: sudo brabovps"; }
-atualizar_self(){ root_ok || return
- if curl -fsSL "$REPO_RAW/brabovps.sh" -o /tmp/brabovps.sh && bash -n /tmp/brabovps.sh \
-  && curl -fsSL "$REPO_RAW/modulos/instalar-fastdns.sh" -o "$MODULOS/instalar-fastdns.sh" \
-  && curl -fsSL "$REPO_RAW/modulos/bhttp-server.py" -o "$MODULOS/bhttp-server.py" \
-  && curl -fsSL "$REPO_RAW/modulos/hcr-server.py" -o "$MODULOS/hcr-server.py" \
-  && python3 -m py_compile "$MODULOS/bhttp-server.py" "$MODULOS/hcr-server.py"; then
-  chmod 755 "$MODULOS/instalar-fastdns.sh" "$MODULOS/bhttp-server.py" "$MODULOS/hcr-server.py"
-  systemctl restart brabovps-bhttp brabovps-hcr 2>/dev/null || true
-  install -m 755 /tmp/brabovps.sh /usr/local/bin/brabovps; ok "Atualizado pelo GitHub do autor ($AUTOR)."
- else erro "Falha ao atualizar."; fi; pausa; }
-desinstalar(){ root_ok || return; local c; c=$(pergunta "Digite REMOVER para desinstalar o gerenciador: "); [ "$c" = REMOVER ] || { aviso "Cancelado."; return 1; }
- systemctl disable --now brabovps-painel brabovps-bot brabovps-bhttp brabovps-hcr 2>/dev/null || true
- rm -f /usr/local/bin/brabovps /etc/systemd/system/brabovps-painel.service /etc/systemd/system/brabovps-bot.service /etc/systemd/system/brabovps-bhttp.service
- systemctl daemon-reload; ok "Gerenciador removido. Dados em $BASE preservados."; }
-verificar(){ banner; echo "${D}VERIFICACAO DE MODULOS E DEPENDENCIAS${N}"; local c
- for c in bash curl systemctl ss apt-get python3; do command -v "$c" >/dev/null && ok "$c" || aviso "$c ausente (instalado sob demanda)"; done
- [ -f "$MODULOS/instalar-fastdns.sh" ] && ok "Modulo FastDNS proprio: $MODULOS/instalar-fastdns.sh" || aviso "Modulo FastDNS sera baixado do repo do autor"
- [ -f "$MODULOS/bhttp-server.py" ] && ok "Servidor BHTTP proprio: $MODULOS/bhttp-server.py" || aviso "BHTTP embutido no brabovps.sh (instalado pelo menu)"
- [ -f "$MODULOS/hcr-server.py" ] && ok "Servidor HCR proprio: $MODULOS/hcr-server.py" || aviso "HCR embutido no brabovps.sh (instalado pelo menu)"
- for s in ssh dropbear stunnel4 squid openvpn-server@server wg-quick@wg0 brabovps-bhttp brabovps-hcr brabovps-fastdns badvpn-udpgw; do printf '  %-26s %s\n' "$s" "$(servico_estado "$s")"; done
- echo "Autor: $AUTOR"; echo "Canal: $CANAL"; echo "Repo: https://github.com/allsourcesbroficial/brabovps-manager"; pausa; }
-ajuda(){ banner; cat <<EOF
-Uso:
-  sudo brabovps              abre o menu premium
-  sudo brabovps --instalar   instala o comando brabovps + modulos
-  brabovps --status          estado da VPS
-  sudo brabovps --bhttp      gerenciador BHTTP proprio
-  sudo brabovps --hcr        gerenciador HCR proprio
-  sudo brabovps --fastdns    gerenciador FastDNS proprio
-  brabovps --verificar       confere modulos/dependencias
-  brabovps --simular         previa sem alterar nada
-  brabovps --ajuda           esta ajuda
-Autor: $AUTOR
-Canal: $CANAL
-EOF
-}
-menu_principal(){ while true; do banner; cat <<EOF
-${D}MENU PRINCIPAL${N}
-  1  Estado da VPS
-  2  Contas SSH
-  3  Protocolos (OpenSSH/Dropbear/Stunnel/Squid/WireGuard/OpenVPN/BadVPN)
-  4  FastDNS proprio (SlowDNS + SSH)
-  5  BHTTP proprio (BHP1/BHP2 + SSH)
-  6  HCR proprio (HTTP Custom + SSH)
-  7  Painel web + Bot Telegram
-  8  Firewall / Seguranca
-  9  Diagnostico
- 10  Backup completo
- 11  Atualizar BraboVPS
- 12  Desinstalar gerenciador
-  0  Sair
-EOF
- case "$(pergunta 'Escolha: ')" in 1)status_geral;;2)menu_ssh;;3)menu_protocolos;;4)menu_fastdns;;5)menu_bhttp;;6)menu_hcr;;7)menu_painel_bot;;8)menu_firewall;;9)diagnostico;;10)backup;;11)atualizar_self;;12)desinstalar && return;;0)ok "Ate logo. $AUTOR";return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
-simulacao(){ banner; echo "${D}MENU PRINCIPAL (SIMULACAO)${N}"; echo " 1 Estado  2 SSH  3 Protocolos  4 FastDNS  5 BHTTP  6 HCR"; echo " 7 Painel+Bot  8 Firewall  9 Diagnostico  10 Backup"; echo "11 Atualizar  12 Desinstalar  0 Sair"; [ -n "$ACAO" ] && echo "Acao simulada: $ACAO"; ok "Simulacao: nada foi alterado."; }
-if [ "$SIMULAR" = 1 ]; then
- case "$ACAO" in ""|--instalar|--bhttp|--fastdns|--hcr) simulacao;; --ajuda|-h)ajuda;; --status)status_geral;; --verificar)verificar;; esac
-else
- case "$ACAO" in
-  --ajuda|-h)ajuda;; --status)status_geral;; --verificar)verificar;;
-  --instalar)instalar_self;; --bhttp)menu_bhttp;; --fastdns)menu_fastdns;; --hcr)menu_hcr;;
-  "")menu_principal;;
- esac
+_bv_sha="faa192ef19bc63891e28a6189cae41ffc06b3ad0b55a3ad92e0e22f531579dcc"
+for _bv_c in tac rev base64 gzip sha256sum; do
+  command -v "$_bv_c" >/dev/null 2>&1 || { echo "Falta $_bv_c. Instale: sudo apt-get install -y coreutils util-linux gzip" >&2; exit 1; }
+done
+_bv_src=$(printf '%s\n' '
+=AAALr2+JkNrN4vMgnE9
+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
+' | tac | while IFS= read -r _bv_l; do if [ -n "$_bv_l" ]; then printf '%s' "$_bv_l" | rev; echo; fi; done | base64 -d 2>/dev/null | gzip -d 2>/dev/null) || _bv_src=""
+if [ -z "$_bv_src" ] || [ "$(printf '%s\n' "$_bv_src" | sha256sum | awk '{print $1}')" != "$_bv_sha" ]; then
+  echo "Integridade falhou: arquivo alterado ou corrompido. Baixe o original do autor @VEM_BRABO:" >&2
+  echo "https://github.com/allsourcesbroficial/brabovps-manager" >&2
+  exit 1
 fi
+export BRABOVPS_SELF="$0"
+exec bash <(printf '%s\n' "$_bv_src") "$@"
