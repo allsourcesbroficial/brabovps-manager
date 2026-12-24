@@ -1,61 +1,87 @@
-⚡ PAINEL GO PRO DO BRABOVPS — OPÇÃO PAGA VIA PIX
+⚡ BRABOVPS PAINEL GO PRO — TUTORIAL COMPLETO
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
 
-O BraboVPS Manager continua grátis no terminal. O Painel Web PRO é a
-opção paga: um painel web completo para gerenciar a sua VPS pelo
-navegador, igual ao script — Dashboard, Contas SSH, Protocolos,
-FastDNS, BHTTP, HCR, Bot, Firewall, Diagnóstico, Backup e Suporte.
+Painel web para gerenciar a VPS igual ao script: contas SSH, protocolos,
+FastDNS, BHTTP, HCR, bot, firewall, diagnostico, backup e suporte.
+O painel e pago via Pix: comprou, liberou automatico.
 
-COMO COMPRAR E USAR, PASSO A PASSO
-1. Na VPS, abra o gerenciador:
-sudo brabovps
-2. Entre no menu 14 Painel Web PRO (PAGO - Pix).
-3. Se quiser, leia primeiro a opção 1, que explica tudo na tela.
-4. Escolha a opção 2 Instalar e ativar com Pix.
-5. O script baixa o painel oficial do autor, confere a assinatura,
-instala nesta VPS e pede para você criar a senha do painel web.
-Guarde essa senha: é com ela que você entra no painel.
-6. No final, o script mostra o comando do túnel SSH. Rode ele no seu
-computador ou no Termux, trocando pelo IP da sua VPS:
-ssh -L 8899:127.0.0.1:8899 root@IP_DA_SUA_VPS
-7. Deixe esse terminal aberto e abra no navegador:
+REGRA DA LICENCA, LEIA ANTES
+A licenca vale para UMA instalacao, naquela VPS.
+Desinstalar o painel APAGA a licenca.
+Reinstalar exige comprar de novo.
+Nao existe recuperacao nem transferencia de licenca.
+Renovar na mesma instalacao estende a validade sem perder nada.
+
+PARTE 1 — AUTOR: SERVIDOR DE LICENCAS (uma vez so)
+Na sua VPS, com o binario, o instalador e o arquivo signing.key do
+pacote privado na mesma pasta (a chave publica oficial ja esta fixada
+no binario do painel; sem essa signing.key o painel recusa licencas):
+sudo bash instalar-servidor-licencas.sh ./brabovps-licencas-linux-amd64
+Ele pergunta: URL publica, token LivePix, senha do admin, preco e dias.
+O token fica so na sua VPS, nunca no painel do cliente.
+Depois coloque um dominio com HTTPS apontando para 127.0.0.1:8890
+no Nginx e confira:
+curl -s https://licencas.seudominio.com/health
+Admin para mudar preco e ver vendas:
+https://licencas.seudominio.com/admin
+A chave publica para o instalador do painel fica em:
+/etc/brabovps-licencas/chave-publica.txt
+
+PARTE 2 — CLIENTE: INSTALAR O PAINEL
+Na VPS Debian ou Ubuntu do cliente:
+sudo bash instalar-painel-web.sh ./brabovps-painel-linux-amd64
+Ele pergunta a URL do servidor de licencas, a chave publica oficial e
+a senha do painel. Chave publica diferente da oficial e recusada.
+No uso normal o cliente nem ve isso: instala pelo menu 14 do
+BraboVPS Manager, que ja traz tudo configurado. O painel sobe local, na porta 8899.
+Acesso seguro por tunel SSH, do computador ou celular:
+ssh -L 8899:127.0.0.1:8899 root@IP_DA_VPS
+Depois abra no navegador:
 http://127.0.0.1:8899
-8. Entre com a senha do painel. Sem licença, aparece a tela de
-ativação com os planos e o preço definido pelo autor.
-9. Escolha o plano e clique para ativar: aparece o QR Code Pix e o
-Pix copia-e-cola.
-10. Pague no app do seu banco. A confirmação é automática: pagou,
-liberou sozinho em instantes, sem código manual e sem esperar
-ninguém aprovar. O painel desbloqueia na hora.
-11. Para renovar, é o mesmo caminho, na mesma instalação.
 
-REGRAS DA LICENÇA — LEIA ANTES DE PAGAR
-1 licença vale para 1 instalação, nesta VPS. Cada instalação ativa
-novamente. Desinstalou, perdeu: desinstalar apaga a identidade e a
-licença, e reinstalar exige comprar de novo. Sem recuperação e sem
-transferência para outra VPS. Licença vencida trava só o painel web;
-o SSH e os túneis continuam rodando. Ninguém do suporte pede sua
-senha nem token: o pagamento é só pelo QR Pix dentro do painel.
+PARTE 3 — ATIVAR COM PIX
+Entre com a senha do painel.
+Na tela de ativacao, escolha o plano e toque em Ativar com Pix.
+Aparece o QR Code e o Pix copia e cola.
+Pagou, o painel libera sozinho em poucos segundos.
+Nao precisa mandar comprovante nem codigo para ninguem.
 
-SE AS VENDAS AINDA NÃO ABRIRAM
-Se ao escolher a opção 2 aparecer o aviso de que as vendas ainda não
-foram abertas pelo autor, nenhum pagamento é pedido e nada é
-cobrado. Acompanhe a abertura no canal, atualize no menu 11 e volte
-ao menu 14.
+PARTE 4 — USAR
+Dashboard mostra estado da VPS e dos servicos.
+Contas SSH: criar, apagar, bloquear, senha, renovar.
+Protocolos: instalar e reiniciar cada servico.
+FastDNS, BHTTP e HCR: estado, reiniciar, exportar perfil, desativar.
+Firewall, diagnostico, backup e suporte pelo GitHub no proprio painel.
+Na tela Licenca voce ve plano, validade e renova com novo Pix.
 
-COMO O AUTOR/ADMIN VÊ O PAINEL
-São duas visões diferentes. O admin de vendas e licenças fica no
-servidor de licenças, na VPS do autor, nunca na VPS do cliente.
-Depois de instalado com domínio e HTTPS, o autor abre o endereço
-do servidor de licenças seguido de /admin, entra com a senha de
-admin criada na instalação desse servidor e lá vê e controla
-planos e preço, pedidos Pix, licenças vendidas e revogação. O token
-LivePix fica somente nesse servidor. Já o painel de uma VPS é o
-passo a passo acima: túnel SSH, navegador e senha daquela
-instalação. Cliente nenhum acessa o admin de licenças, e o autor
-não entra no painel da VPS de cliente nenhum.
+PARTE 5 — ACESSO ROOT (login root por senha)
+Na aba Acesso Root voce ativa o login do root por senha no SSH,
+define a senha do root e desativa quando nao precisar mais.
+O painel mostra o estado atual: ativado ou desativado, login por
+senha e se a senha do root ja esta definida.
+Para ativar: toque em Ativar acesso root e confirme.
+Para definir a senha: digite a nova senha nos dois campos
+(minimo 8 caracteres, sem dois-pontos) e toque em Definir senha.
+Depois entre na VPS como root de qualquer aplicativo SSH:
+ssh root@IP_DA_VPS
+Ele vai pedir a senha que voce definiu no painel.
+Para desativar: toque em Desativar acesso root e confirme.
+Desativar nao apaga a senha do root nem das contas SSH.
+A ativacao e segura: o painel faz backup datado da configuracao
+do SSH, nao apaga nenhuma configuracao existente e valida tudo
+antes de aplicar. Se algo estiver errado, nada muda na VPS.
+Os backups ficam em /etc/ssh, com nome parecido com:
+sshd_config.bak-brabovps-20261224-213000
+RISCO: com o acesso root por senha ativado, qualquer pessoa na
+internet pode tentar adivinhar a senha do root. Use senha longa
+e dificil, nunca reutilize senha de outro lugar e desative o
+acesso root quando nao precisar mais dele.
+
+SEGURANCA
+Nunca poste senha do painel, perfil exportado nem IP em grupo publico.
+Atualizacao oficial e so pelo autor, no canal.
+Se a licenca vencer, o painel trava mas SSH e tuneis continuam rodando.
 
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
-Repositório oficial: https://github.com/allsourcesbroficial/brabovps-manager

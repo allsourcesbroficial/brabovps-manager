@@ -1,4 +1,4 @@
-# ⚡ BraboVPS Manager 2.5.1
+# ⚡ BraboVPS Manager 2.5.2
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
@@ -43,6 +43,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 | Painel web local | 8899 local | status com token, acesso por túnel SSH |
 | Painel Web PRO (PAGO) | 8899 local | menu 14: painel web completo, licença Pix por instalação; desinstalar perde a licença |
 | Loja SSH PRO (PAGO) | 8901 local | menu 15: site de venda de contas SSH, licença Pix por instalação; vendas caem no LivePix do dono |
+| Acesso Root | SSH | menu 16: ativar/desativar login root por senha com backup, validação e reversão automática; também no Painel Web PRO e no bot |
 | Bot Telegram | — | botões, emojis e Markdown: `/start`, `/status` completo, `/usuarios`, `/atualizacao`, `/root` seguro, `/ajuda`, só o admin |
 | Firewall | — | UFW + Fail2ban com as regras dos módulos |
 | Diagnóstico / Backup | — | rede, portas, erros; backup completo com chaves |
