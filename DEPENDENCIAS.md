@@ -8,7 +8,7 @@ Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 - `modulos/hcr-server.py` — servidor HCR v1 original (Python stdlib, TLS opcional).
 - `modulos/instalar-fastdns.sh` — FastDNS próprio (instalador + gerenciador).
 - `docs/`, `testes/`, `assets/`.
-- `modulos/painel-pro.json` — config assinada do Painel Go PRO (URL de licenças + chave pública oficial). O binário do painel vai como asset da Release `painel-pro-v1.1.0`, baixado só com hash conferido na lista assinada.
+- `modulos/painel-pro.json` — config assinada do Painel Web PRO (URL de licenças + chave pública oficial). O binário do painel vai como asset da Release `painel-pro-v1.1.0`, baixado só com hash conferido na lista assinada.
 - `modulos/loja-ssh.json` — config assinada da Loja SSH PRO (URL de licenças + chave pública oficial). O binário da loja vai como asset da Release `loja-ssh-v1.0.0`, baixado só com hash conferido na lista assinada. O token LivePix das vendas é do dono da loja e fica só na VPS dele, nunca neste repositório.
 
 ## Sistema (pacotes oficiais Debian/Ubuntu via apt, sob demanda)

@@ -42,9 +42,12 @@ ao autor.
 10. Pague no app do seu banco. A confirmação é automática:
 pagou, liberou sozinho em instantes, sem código manual e sem
 esperar ninguém aprovar. A loja desbloqueia na hora.
-11. No admin da loja, configure o seu token LivePix (se ainda
-não colocou) e os planos e preços das contas SSH que você vai
-vender. Para renovar a licença, é o mesmo caminho, na mesma
+11. No admin da loja, configure sua chave de recebimento Pix (se
+ainda não colocou) e cadastre os planos e preços das contas SSH
+que você vai vender. A loja nasce SEM nenhum plano e SEM preço
+pronto: quem define nome, dias, limite e valor é você, dono da
+loja, em Planos. Enquanto não cadastrar, a vitrine mostra
+"Loja em configuração" e não vende nada. Para renovar a licença, é o mesmo caminho, na mesma
 instalação.
 
 ABRIR A LOJA AO PÚBLICO — DOMÍNIO + HTTPS

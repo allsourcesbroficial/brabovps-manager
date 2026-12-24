@@ -41,7 +41,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 | BHTTP próprio | 8081/TCP | servidor BHP1/BHP2 original → SSH, perfil exportado |
 | HCR próprio | 8880/TCP | servidor HCR v1 original (HTTP Custom) → SSH, TLS opcional, perfil exportado |
 | Painel web local | 8899 local | status com token, acesso por túnel SSH |
-| Painel Go PRO (PAGO) | 8899 local | menu 14: painel web completo em Go, licença Pix por instalação; desinstalar perde a licença |
+| Painel Web PRO (PAGO) | 8899 local | menu 14: painel web completo, licença Pix por instalação; desinstalar perde a licença |
 | Loja SSH PRO (PAGO) | 8901 local | menu 15: site de venda de contas SSH, licença Pix por instalação; vendas caem no LivePix do dono |
 | Bot Telegram | — | `/status` e `/usuarios`, só o admin |
 | Firewall | — | UFW + Fail2ban com as regras dos módulos |
@@ -97,17 +97,17 @@ openssl pkeyutl -verify -pubin -inkey /tmp/CHAVE-PUBLICA.pem -rawin -in /tmp/SHA
 
 Menu **13** do gerenciador (ou `sudo brabovps --suporte`): gera relatório **sanitizado** (sem senha, token, chave, IP nem hostname) e link pronto para abrir issue em https://github.com/allsourcesbroficial/brabovps-manager/issues — você revisa e posta com sua conta GitHub. Nenhum token fica no script e nada é enviado sozinho.
 
-## 💎 Painel Go PRO — opção paga (menu 14)
+## 💎 Painel Web PRO — opção paga (menu 14)
 
-O gerenciador no terminal continua grátis. O **Painel Go PRO** é a opção
-paga: painel web completo em Go (Dashboard, Contas SSH, Protocolos,
+O gerenciador no terminal continua grátis. O **Painel Web PRO** é a opção
+paga: painel web completo (Dashboard, Contas SSH, Protocolos,
 FastDNS, BHTTP, HCR, Bot, Firewall, Diagnóstico, Backup, Suporte),
 ativado com Pix dentro do próprio painel — pagou, liberou automático.
 
 No terminal: `sudo brabovps` → menu **14** (ou `sudo brabovps --painel-pro`).
 Lá dentro está o passo a passo completo: instalar, criar a senha do
 painel, abrir o túnel SSH, acessar `http://127.0.0.1:8899`, escolher o
-plano e pagar o QR Pix. Tutorial: `docs/tutorial-painel-go-pro.txt`.
+plano e pagar o QR Pix. Tutorial: `docs/tutorial-painel-web-pro.txt`.
 
 Regras: 1 licença = 1 instalação; cada instalação ativa novamente;
 **desinstalar perde a licença** (reinstalar = comprar de novo), sem
