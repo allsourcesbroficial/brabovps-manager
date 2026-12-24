@@ -1,25 +1,61 @@
-# ⚡ BraboVPS Manager
+# ⚡ BraboVPS Manager 2.0.0
 
-Instalador + gerenciador premium de VPS em um único comando.
+Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
+e interface bonita no terminal.
 
-**Autor:** @VEM_BRABO  
+**Autor:** @VEM_BRABO
 **Canal:** https://t.me/allsourcesbr_canal
 
-## Instalação
+## Instalação (um comando na VPS)
+
 ```bash
 curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/brabovps.sh" -o /tmp/brabovps.sh && sudo bash /tmp/brabovps.sh --instalar && sudo brabovps
 ```
 
-## Controle total
-Todos os arquivos próprios estão neste repositório: `brabovps.sh`, módulo FastDNS em `modulos/`, e tutoriais em `docs/`. Atualização e FastDNS apontam para repositórios de `allsourcesbroficial`.
+Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo fastdns`
 
-Dependências externas são somente pacotes oficiais Debian/Ubuntu instalados sob demanda e o instalador oficial HTTP Tweak Server para a rota BHTTP/FastDNS, baixado na VPS durante a instalação. Nenhum código de terceiros foi copiado para este repositório: o instalador externo não declara licença própria, então não foi espelhado — é baixado do repositório oficial na VPS. Detalhe em `DEPENDENCIAS.md`.
+## Controle total, sem depender de outro autor
 
-## Recursos
-Contas SSH, OpenSSH, Dropbear, Stunnel, Squid, WireGuard, OpenVPN (pacote), BadVPN quando disponível na distro, FastDNS próprio, BHTTP, painel web local, bot Telegram, firewall, diagnóstico, backup, atualização e desinstalação.
+- Todo o código do gerenciador e dos módulos está **neste repositório**,
+  sob controle do autor: `brabovps.sh`, `modulos/bhttp-server.py`,
+  `modulos/instalar-fastdns.sh`, tutoriais e testes.
+- **Nenhum instalador de terceiros** é baixado ou executado. As únicas
+  dependências externas são pacotes oficiais Debian/Ubuntu instalados
+  via `apt` e o motor **dnstt** (software livre CC0/domínio público),
+  compilado na VPS a partir da fonte oficial.
+- Atualização aponta somente para este repositório.
+
+## Módulos (todos funcionais pelo menu)
+
+| Módulo | Porta | O que faz |
+|---|---|---|
+| Contas SSH | 22 | criar/listar/apagar/bloquear/senha/renovar, validade e limite de conexões (PAM) |
+| OpenSSH | 22 | servidor SSH |
+| Dropbear | 443 | SSH leve |
+| Stunnel | 8443 | SSH sobre TLS (certificado próprio) |
+| Squid | 3128 | proxy restrito a redes locais (não é proxy aberto) |
+| WireGuard | 51820/UDP | servidor + cliente com QR Code, NAT |
+| OpenVPN | 1194/UDP | PKI completa (easy-rsa) + cliente `.ovpn`, NAT |
+| BadVPN UDPGW | 7300 local | pacote oficial da distro + serviço systemd |
+| FastDNS próprio | 53/UDP | SlowDNS/DNSTT → SSH, gerenciador `fastdns`, perfil exportado |
+| BHTTP próprio | 8081/TCP | servidor BHP1/BHP2 original → SSH, perfil exportado |
+| Painel web local | 8899 local | status com token, acesso por túnel SSH |
+| Bot Telegram | — | `/status` e `/usuarios`, só o admin |
+| Firewall | — | UFW + Fail2ban com as regras dos módulos |
+| Diagnóstico / Backup | — | rede, portas, erros; backup completo com chaves |
 
 ## Verificação
+
 ```bash
 brabovps --verificar
 brabovps --simular
+python3 testes/teste-bhttp.py
 ```
+
+## Limites honestos
+
+- Teste final de cada protocolo exige uma VPS descartável real
+  (DNS, firewall do provedor e conexão pelo celular).
+- FastDNS precisa dos registros DNS manuais (A `ns` + NS `fastdns`,
+  proxy desligado) e da porta 53/UDP liberada no provedor.
+- BadVPN depende do pacote oficial existir na distro (universe).

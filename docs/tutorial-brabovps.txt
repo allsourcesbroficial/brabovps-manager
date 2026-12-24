@@ -1,6 +1,10 @@
-⚡ BRABOVPS MANAGER — INSTALADOR + GERENCIADOR
+⚡ BRABOVPS MANAGER 2.0.0 — INSTALADOR + GERENCIADOR
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
+
+Todos os módulos são próprios, sem depender de instalador de outro autor.
+SSH, protocolos, FastDNS, BHTTP, painel, bot, firewall, diagnóstico e backup
+em uma interface premium no terminal.
 
 1) Na VPS Debian/Ubuntu, cole um comando só:
 curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/brabovps.sh" -o /tmp/brabovps.sh && sudo bash /tmp/brabovps.sh --instalar && sudo brabovps
@@ -8,11 +12,45 @@ curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manag
 2) Depois de instalado, abra o gerenciador quando quiser:
 sudo brabovps
 
-3) No menu você gerencia contas SSH, protocolos, FastDNS, BHTTP, painel, bot, firewall, diagnóstico e backup.
+3) Contas SSH: menu 2. Criar, listar, apagar, bloquear, desbloquear,
+trocar senha e renovar validade, com limite de conexões.
 
-4) BHTTP: no menu principal escolha 5, depois 1 para instalar. Informe o domínio ou IPv4 da VPS, confira o plano e confirme. Libere 8081/TCP no firewall do provedor. O BraboVPS confere status, verifica e exporta os perfis em pasta protegida.
-Para abrir direto o gerenciador BHTTP:
+4) Protocolos: menu 3.
+OpenSSH 22, Dropbear 443, Stunnel 8443, Squid 3128 local,
+WireGuard 51820 com cliente e QR Code, OpenVPN 1194 com cliente .ovpn,
+BadVPN UDPGW 7300 local.
+Novo cliente WireGuard: menu 3, opção 8.
+Novo cliente OpenVPN: menu 3, opção 9.
+
+5) FastDNS próprio: menu 4, ou direto:
+sudo brabovps --fastdns
+Antes crie no DNS, com proxy desligado:
+A ns apontando para o IP da VPS
+NS fastdns apontando para ns.seudominio.com
+Libere 53/UDP no firewall do provedor.
+Depois de instalar, gerencie com:
+sudo fastdns
+O perfil exportado tem zona, chave pública, usuário e senha.
+Não poste o perfil em grupo público.
+
+6) BHTTP próprio: menu 5, ou direto:
 sudo brabovps --bhttp
-No gerenciador BHTTP você vê o estado, exporta perfis, troca usuário e senha, reinicia, atualiza ou desativa a rota. O export contém a senha do túnel, não poste em grupo público.
+Instale informando o domínio ou IPv4 da VPS.
+Libere 8081/TCP no firewall do provedor.
+No BhttpClient use host, porta 8081, usuário, senha e versão BHP2.
+O perfil exportado contém a senha, não poste em grupo público.
 
-Segurança: teste primeiro em VPS descartável. Tokens ficam só na VPS.
+7) Painel web local e bot Telegram: menu 6.
+O painel fica só local com token, acesse por túnel SSH.
+O token do bot fica somente na VPS, nunca no chat.
+
+8) Firewall: menu 7. Instala UFW e Fail2ban já com as regras dos módulos.
+
+9) Diagnóstico: menu 8. Backup completo: menu 9.
+Guarde o backup fora da VPS, ele contém chaves e senhas.
+
+10) Atualizar tudo pelo GitHub do autor: menu 10.
+
+Segurança: teste primeiro em VPS descartável.
+Autor: @VEM_BRABO
+Canal: https://t.me/allsourcesbr_canal

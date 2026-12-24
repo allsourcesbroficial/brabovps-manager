@@ -1,10 +1,29 @@
-# Dependências e controle
+# Dependências e controle — BraboVPS Manager 2.0.0
 Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
-Próprios neste repo: brabovps.sh; modulos/instalar-fastdns.sh; docs. Autor unico: @VEM_BRABO (GitHub allsourcesbroficial, canal https://t.me/allsourcesbr_canal). Nenhum nome, ID ou codigo de outro autor foi copiado para ca.
-Sistema (apt oficial, sob demanda): curl, ca-certificates, iproute2, procps, git, openssh-server, dropbear, stunnel4, openssl, squid, wireguard, qrencode, openvpn, easy-rsa, badvpn (se existir), ufw, fail2ban, python3.
-Externos baixados na VPS: HTTP Tweak Server Installer oficial (rota BHTTP e base FastDNS), api.ipify.org apenas diagnóstico, api.telegram.org apenas bot configurado.
-Limites: OpenVPN instala pacote/easy-rsa, geração completa cliente ainda não automatizada; BadVPN depende da distro; teste final exige VPS descartável.
+## Próprios neste repositório (controle total do autor)
+- `brabovps.sh` — instalador + gerenciador (inclui o servidor BHTTP embutido).
+- `modulos/bhttp-server.py` — servidor BHTTP BHP1/BHP2 original (Python stdlib).
+- `modulos/instalar-fastdns.sh` — FastDNS próprio (instalador + gerenciador).
+- `docs/`, `testes/`, `assets/`.
 
-Licenca da dependencia externa: o instalador HTTP Tweak Server (Wyr-Hub) nao declara licenca propria para seus scripts (sem LICENSE na raiz; apenas licencas dos componentes em licenses/). Por isso ele NAO foi espelhado/copiado neste repositorio: e baixado do repositorio oficial na VPS durante a instalacao, e o nome/comando httptweak-server permanece como identificador dessa dependencia. Pacotes apt sao oficiais Debian/Ubuntu, cada um sob sua licenca, instalados pelo gerenciador da distro.
-Mapa completo de módulos, licenças e links quebrados: ver MODULOS.md (conferido 24/12/2026 a partir dos pacotes guardados pelo autor; nada de terceiro copiado).
+## Sistema (pacotes oficiais Debian/Ubuntu via apt, sob demanda)
+curl, ca-certificates, iproute2, procps, python3, git, golang-go,
+openssh-server, dropbear, stunnel4, openssl, squid, wireguard, qrencode,
+openvpn, easy-rsa, badvpn (se existir na distro), ufw, fail2ban, iptables.
+Cada pacote sob a sua licença, instalado pelo gerenciador da distro.
+
+## Motor livre compilado da fonte oficial
+- dnstt (SlowDNS): software CC0/domínio público. O módulo FastDNS compila
+  o `dnstt-server` na VPS a partir da fonte oficial
+  (www.bamsoftware.com/git/dnstt.git). Nenhum binário de terceiro é
+  espelhado neste repositório.
+
+## Serviços de rede usados só quando o recurso é acionado
+- api.ipify.org — apenas para mostrar o IP público (diagnóstico/perfis).
+- api.telegram.org — apenas o bot, se o autor configurar.
+
+## O que NÃO existe mais (v2.0.0)
+- Nenhum instalador/gerenciador de outro autor é baixado, executado ou
+  copiado. BHTTP e FastDNS são implementação própria/legal.
+- Nenhum nome, ID ou código de outro autor neste repositório.
