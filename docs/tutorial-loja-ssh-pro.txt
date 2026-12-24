@@ -50,6 +50,32 @@ loja, em Planos. Enquanto não cadastrar, a vitrine mostra
 "Loja em configuração" e não vende nada. Para renovar a licença, é o mesmo caminho, na mesma
 instalação.
 
+COMO PEGAR O TOKEN LIVEPIX DO DONO DA LOJA
+Esse token é da sua conta, para as vendas de contas SSH caírem
+direto para você. Ele não é a senha da sua conta e não deve ser
+enviado para o autor, suporte, grupo ou chat.
+1. Crie ou entre na sua conta no site oficial livepix.gg e deixe
+a conta pronta para receber.
+2. Abra o painel oficial https://www.livepix.cc/app e confira o
+endereço no navegador antes de entrar.
+3. Toque em Entrar com LivePix.gg e autorize o acesso com a sua
+conta.
+4. Dentro do painel, abra o seu perfil e copie o Token de API.
+5. Volte para a sua loja e cole esse token em Configurações, no
+campo Chave de recebimento Pix do dono. Depois toque em Salvar
+configurações. Se ainda estiver instalando pelo menu 15, pode
+colar quando o script pedir Seu token LivePix ou deixar vazio e
+colocar depois no admin da loja. O tutorial também está na opção
+6 do menu 15 e em Configurações, dentro do admin da loja.
+6. Cadastre seus planos e preços e faça uma compra de teste de
+valor baixo antes de divulgar a loja.
+Use somente os endereços oficiais livepix.gg e livepix.cc. Não
+cole senha da conta nem código de verificação na loja. Não mande
+token por print, issue, grupo ou chat. Se aparecer autorização
+vencida, saia e entre novamente pelo painel oficial. Se houver
+taxa pendente, regularize a conta antes de vender. O token fica
+guardado somente na sua VPS e nunca aparece para o cliente.
+
 ABRIR A LOJA AO PÚBLICO — DOMÍNIO + HTTPS
 A loja roda local na porta 8901, sem expor direto. Quem recebe
 os clientes é o Nginx com HTTPS na frente dela.
