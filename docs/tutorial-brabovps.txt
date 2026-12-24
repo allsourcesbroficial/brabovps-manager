@@ -1,4 +1,4 @@
-⚡ BRABOVPS MANAGER 2.5.0 — INSTALADOR + GERENCIADOR
+⚡ BRABOVPS MANAGER 2.5.1 — INSTALADOR + GERENCIADOR
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
 
@@ -51,6 +51,13 @@ Sem payload HTTP. O perfil contém a senha, não poste em grupo público.
 8) Painel web local e bot Telegram: menu 7.
 O painel fica só local com token, acesse por túnel SSH.
 O token do bot fica somente na VPS, nunca no chat.
+Bot com botoes e emojis: /start abre a tela inicial, /status mostra
+todos os servicos, /usuarios mostra as contas e validades,
+/atualizacao confere se ha versao nova, /root abre o menu de acesso
+root seguro (so admin, com confirmacao, sem senha e sem comando
+livre) e /ajuda lista os comandos.
+Quem ja tinha o bot: atualize pelo menu 11 e abra o BraboVPS uma vez;
+o bot novo entra sozinho, sem pedir token de novo.
 
 9) Firewall: menu 8. Instala UFW e Fail2ban já com as regras dos módulos.
 
