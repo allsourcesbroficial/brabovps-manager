@@ -1,4 +1,4 @@
-# Mapa de módulos — BraboVPS Manager 2.4.0
+# Mapa de módulos — BraboVPS Manager 2.5.0
 Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
 Regra do projeto: só entra código próprio ou código cuja licença permite
@@ -17,6 +17,7 @@ executado: é substituído por implementação própria.
 | HCR (HTTP Custom Relay) | servidor próprio em Python stdlib (plain/TLS), testado local | completo; prova final no app real |
 | Painel web / Bot Telegram | próprios (Python stdlib) | completo |
 | Painel Go PRO (PAGO, menu 14) | binário Go próprio (Release, hash assinado) + licença Pix por instalação | completo; vendas abrem com o servidor de licenças do autor |
+| Loja SSH PRO (PAGO, menu 15) | binário Go próprio (Release, hash assinado) + licença Pix por instalação; vendas SSH no LivePix do dono | completo; vendas abrem com o servidor de licenças do autor |
 | Firewall / Diagnóstico / Backup | próprios (UFW/Fail2ban) | completo |
 
 Testes locais: sintaxe bash, simulação, verificação, opção inválida,

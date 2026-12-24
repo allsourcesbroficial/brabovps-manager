@@ -1,4 +1,4 @@
-⚡ BRABOVPS MANAGER 2.4.0 — INSTALADOR + GERENCIADOR
+⚡ BRABOVPS MANAGER 2.5.0 — INSTALADOR + GERENCIADOR
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
 
@@ -82,3 +82,15 @@ e pagar o QR Pix. Pagou, liberou automatico.
 1 licenca = 1 instalacao. Desinstalar perde a licenca e reinstalar
 exige comprar de novo, sem recuperacao.
 Tutorial completo: docs/tutorial-painel-go-pro.txt
+
+14) Loja SSH PRO (OPCAO PAGA via Pix): menu 15.
+Site de venda de contas SSH na sua VPS: cliente paga Pix e a
+conta e criada sozinha. Sao dois pagamentos separados: a licenca
+da loja, paga ao autor, e as vendas, pagas no seu LivePix.
+No menu 15 tem o passo a passo: instalar, senha do admin da
+loja, dominio, seu token LivePix, tunel SSH, ativar a licenca
+com Pix e abrir ao publico com dominio + HTTPS.
+1 licenca = 1 instalacao. Desinstalar perde a licenca e
+reinstalar exige comprar de novo, sem recuperacao. Licenca
+vencida trava so a loja; contas vendidas seguem ate vencer.
+Tutorial completo: docs/tutorial-loja-ssh-pro.txt

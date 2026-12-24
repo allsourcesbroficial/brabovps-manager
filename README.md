@@ -1,4 +1,4 @@
-# ⚡ BraboVPS Manager 2.4.0
+# ⚡ BraboVPS Manager 2.5.0
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
@@ -42,6 +42,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 | HCR próprio | 8880/TCP | servidor HCR v1 original (HTTP Custom) → SSH, TLS opcional, perfil exportado |
 | Painel web local | 8899 local | status com token, acesso por túnel SSH |
 | Painel Go PRO (PAGO) | 8899 local | menu 14: painel web completo em Go, licença Pix por instalação; desinstalar perde a licença |
+| Loja SSH PRO (PAGO) | 8901 local | menu 15: site de venda de contas SSH, licença Pix por instalação; vendas caem no LivePix do dono |
 | Bot Telegram | — | `/status` e `/usuarios`, só o admin |
 | Firewall | — | UFW + Fail2ban com as regras dos módulos |
 | Diagnóstico / Backup | — | rede, portas, erros; backup completo com chaves |
@@ -117,3 +118,26 @@ e heartbeat assinado com graça offline de 72h. O token LivePix fica só
 no servidor de licenças do autor. Enquanto `licencas_url` em
 `modulos/painel-pro.json` estiver vazio, as vendas não abriram e o menu
 14 avisa sem cobrar nada.
+
+## 🛒 Loja SSH PRO — opção paga (menu 15)
+
+A **Loja SSH PRO** é o site de venda de contas SSH rodando na VPS do
+dono: o cliente escolhe o plano, paga via Pix e recebe a conta criada
+automaticamente. São **dois pagamentos separados**: a licença da loja,
+paga ao autor pelo QR Pix na tela de ativação, e as vendas de contas,
+pagas no **LivePix do dono da loja** — o token dele fica só na VPS
+dele, e o autor não vê nem recebe esse dinheiro.
+
+No terminal: `sudo brabovps` → menu **15** (ou `sudo brabovps --loja-ssh`).
+Lá dentro está o passo a passo completo: instalar, criar a senha do
+admin da loja, domínio e token LivePix do dono, abrir o túnel SSH,
+acessar `http://127.0.0.1:8901`, escolher o plano da licença e pagar o
+QR Pix; depois, apontar o domínio com HTTPS (Nginx) para a loja local
+e divulgar. Tutorial: `docs/tutorial-loja-ssh-pro.txt`.
+
+Regras: 1 licença = 1 instalação; cada instalação ativa novamente;
+**desinstalar perde a licença** (reinstalar = comprar de novo), sem
+recuperação nem transferência. Licença vencida trava só a loja; as
+contas já vendidas seguem até vencer. Enquanto `licencas_url` em
+`modulos/loja-ssh.json` estiver vazio, as vendas não abriram e o menu
+15 avisa sem cobrar nada.

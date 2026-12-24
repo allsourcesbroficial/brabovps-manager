@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# FastDNS (BraboVPS) 2.4.0 - distribuicao protegida (codigo ofuscado + integridade)
+# FastDNS (BraboVPS) 2.5.0 - distribuicao protegida (codigo ofuscado + integridade)
 # Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 # Alterar este arquivo quebra a conferencia SHA-256 e ele se recusa a rodar.
 # Atualizacoes sao conferidas por assinatura Ed25519 do autor.
