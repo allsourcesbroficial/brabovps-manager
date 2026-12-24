@@ -7,3 +7,4 @@ Externos baixados na VPS: HTTP Tweak Server Installer oficial (rota BHTTP e base
 Limites: OpenVPN instala pacote/easy-rsa, geração completa cliente ainda não automatizada; BadVPN depende da distro; teste final exige VPS descartável.
 
 Licenca da dependencia externa: o instalador HTTP Tweak Server (Wyr-Hub) nao declara licenca propria para seus scripts (sem LICENSE na raiz; apenas licencas dos componentes em licenses/). Por isso ele NAO foi espelhado/copiado neste repositorio: e baixado do repositorio oficial na VPS durante a instalacao, e o nome/comando httptweak-server permanece como identificador dessa dependencia. Pacotes apt sao oficiais Debian/Ubuntu, cada um sob sua licenca, instalados pelo gerenciador da distro.
+Mapa completo de módulos, licenças e links quebrados: ver MODULOS.md (conferido 24/12/2026 a partir dos pacotes guardados pelo autor; nada de terceiro copiado).
