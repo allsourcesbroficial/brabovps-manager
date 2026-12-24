@@ -1,0 +1,18 @@
+⚡ BRABOVPS MANAGER — INSTALADOR + GERENCIADOR
+Autor: @VEM_BRABO
+Canal: https://t.me/allsourcesbr_canal
+
+1) Na VPS Debian/Ubuntu, cole um comando só:
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/brabovps.sh" -o /tmp/brabovps.sh && sudo bash /tmp/brabovps.sh --instalar && sudo brabovps
+
+2) Depois de instalado, abra o gerenciador quando quiser:
+sudo brabovps
+
+3) No menu você gerencia contas SSH, protocolos, FastDNS, BHTTP, painel, bot, firewall, diagnóstico e backup.
+
+4) BHTTP: no menu principal escolha 5, depois 1 para instalar. Informe o domínio ou IPv4 da VPS, confira o plano e confirme. Libere 8081/TCP no firewall do provedor. O BraboVPS confere status, verifica e exporta os perfis em pasta protegida.
+Para abrir direto o gerenciador BHTTP:
+sudo brabovps --bhttp
+No gerenciador BHTTP você vê o estado, exporta perfis, troca usuário e senha, reinicia, atualiza ou desativa a rota. O export contém a senha do túnel, não poste em grupo público.
+
+Segurança: teste primeiro em VPS descartável. Tokens ficam só na VPS.

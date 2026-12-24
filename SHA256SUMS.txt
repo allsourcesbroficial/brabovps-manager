@@ -1,0 +1,7 @@
+8650a26aaeedc20b1d0fa01b3c4491b89199ff462fb373ecd6ccdabdaf19f699  ./AUTOR.md
+8f56173960560f369e54048fd46f7ed662178494e35357fd279a744588c47b5a  ./DEPENDENCIAS.md
+2c4d80cd42633ca0b46926c5b485b2f8120a1e75129e8f96463f5bb31a9589e6  ./README.md
+66c0d3071805ae48dc9dc014bab706d4a2e0bed9416ac55ae68e6749199b315f  ./brabovps.sh
+d7d77f31596d8148926dd53ae1de7e1008baf124ccc5cbadab76dafc66cf605e  ./docs/tutorial-brabovps.txt
+0409e113e26b5aef054682126b757457a965dbb53dd8bf1db5cfaea48d91e2af  ./docs/tutorial-fastdns-github.txt
+e24b9a56867b590f247a79db1a38acee5499bd4ab011faa4be333548e05a834a  ./modulos/instalar-fastdns.sh
