@@ -1,4 +1,4 @@
-# Mapa de módulos — BraboVPS Manager 2.0.1
+# Mapa de módulos — BraboVPS Manager 2.1.0
 Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
 Regra do projeto: só entra código próprio ou código cuja licença permite
@@ -14,10 +14,12 @@ executado: é substituído por implementação própria.
 | BadVPN UDPGW | pacote apt oficial + serviço próprio | completo onde a distro oferece |
 | FastDNS (SlowDNS) | módulo próprio + motor dnstt CC0 compilado da fonte oficial | completo (DNS manual) |
 | BHTTP (BHP1/BHP2) | servidor próprio em Python stdlib, testado local | completo |
+| HCR (HTTP Custom Relay) | servidor próprio em Python stdlib (plain/TLS), testado local | completo; prova final no app real |
 | Painel web / Bot Telegram | próprios (Python stdlib) | completo |
 | Firewall / Diagnóstico / Backup | próprios (UFW/Fail2ban) | completo |
 
 Testes locais: sintaxe bash, simulação, verificação, opção inválida,
 teste BHP1/BHP2 com payload HTTP e eco de 65.000 bytes
-(`testes/teste-bhttp.py`), painel com token (401/200).
+(`testes/teste-bhttp.py`), HCR plain/TLS com eco de 65.000 bytes
+(`testes/teste-hcr.py`), painel com token (401/200).
 Prova final de cada protocolo: VPS descartável real + celular.

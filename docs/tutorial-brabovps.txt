@@ -1,9 +1,9 @@
-⚡ BRABOVPS MANAGER 2.0.1 — INSTALADOR + GERENCIADOR
+⚡ BRABOVPS MANAGER 2.1.0 — INSTALADOR + GERENCIADOR
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
 
 Todos os módulos são próprios, sem depender de instalador de outro autor.
-SSH, protocolos, FastDNS, BHTTP, painel, bot, firewall, diagnóstico e backup
+SSH, protocolos, FastDNS, BHTTP, HCR, painel, bot, firewall, diagnóstico e backup
 em uma interface premium no terminal.
 
 1) Na VPS Debian/Ubuntu, cole um comando só:
@@ -40,16 +40,24 @@ Libere 8081/TCP no firewall do provedor.
 No BhttpClient use host, porta 8081, usuário, senha e versão BHP2.
 O perfil exportado contém a senha, não poste em grupo público.
 
-7) Painel web local e bot Telegram: menu 6.
+7) HCR próprio: menu 6, ou direto:
+sudo brabovps --hcr
+Instale informando o domínio ou IPv4 da VPS e escolha TLS se quiser.
+Libere 8880/TCP no firewall do provedor.
+No HTTP Custom, transporte HCR: host, porta 8880, usuário e senha
+do perfil exportado. Se ativou TLS, ligue o TLS/SSL no app.
+Sem payload HTTP. O perfil contém a senha, não poste em grupo público.
+
+8) Painel web local e bot Telegram: menu 7.
 O painel fica só local com token, acesse por túnel SSH.
 O token do bot fica somente na VPS, nunca no chat.
 
-8) Firewall: menu 7. Instala UFW e Fail2ban já com as regras dos módulos.
+9) Firewall: menu 8. Instala UFW e Fail2ban já com as regras dos módulos.
 
-9) Diagnóstico: menu 8. Backup completo: menu 9.
+10) Diagnóstico: menu 9. Backup completo: menu 10.
 Guarde o backup fora da VPS, ele contém chaves e senhas.
 
-10) Atualizar tudo pelo GitHub do autor: menu 10.
+11) Atualizar tudo pelo GitHub do autor: menu 11.
 
 Segurança: teste primeiro em VPS descartável.
 Autor: @VEM_BRABO

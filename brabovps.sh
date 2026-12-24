@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# BraboVPS Manager 2.0.1 - codigo original, todos os modulos proprios
+# BraboVPS Manager 2.1.0 - codigo original, todos os modulos proprios
 # Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
-# SSH, protocolos, FastDNS e BHTTP proprios, painel, bot, firewall,
+# SSH, protocolos, FastDNS, BHTTP e HCR proprios, painel, bot, firewall,
 # diagnostico e backup. Sem dependencia de instalador de terceiros:
 # somente pacotes oficiais Debian/Ubuntu (apt) e o motor dnstt livre
 # (CC0), compilado da fonte oficial. Tudo sob controle do autor em
 # https://github.com/allsourcesbroficial/brabovps-manager
 set -uo pipefail
-VERSAO="2.0.1"; AUTOR="@VEM_BRABO"; CANAL="https://t.me/allsourcesbr_canal"
+VERSAO="2.1.0"; AUTOR="@VEM_BRABO"; CANAL="https://t.me/allsourcesbr_canal"
 REPO_RAW="https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main"
 BASE="/etc/brabovps"; DADOS="$BASE/dados"; LOG="/var/log/brabovps.log"
 MODULOS="/opt/brabovps/modulos"
@@ -15,13 +15,13 @@ SIMULAR=0; SEM_COR=0; ACAO=""
 while [ $# -gt 0 ]; do case "$1" in
  --simular|--sim) SIMULAR=1;;
  --sem-cor) SEM_COR=1;;
- --ajuda|-h|--status|--verificar|--instalar|--bhttp|--fastdns)
+ --ajuda|-h|--status|--verificar|--instalar|--bhttp|--fastdns|--hcr)
    [ -z "$ACAO" ] || { echo "Opcoes conflitantes: $ACAO e $1" >&2; exit 2; }; ACAO="$1";;
  *) echo "Opcao desconhecida: $1" >&2; exit 2;;
 esac; shift; done
 if [ "$SEM_COR" = 1 ] || [ -n "${NO_COLOR:-}" ] || [ ! -t 1 ]; then C="";D="";G="";Y="";R="";N=""; else C=$'\033[36m';D=$'\033[1m';G=$'\033[32m';Y=$'\033[33m';R=$'\033[31m';N=$'\033[0m'; fi
 linha(){ printf '%s\n' "${C}════════════════════════════════════════════════════════════${N}"; }
-banner(){ clear 2>/dev/null || true; linha; printf '%s\n' "${D}${C}        ⚡  B R A B O  ⚡${N}"; printf '%s\n' "${Y}        VPS MANAGER  •  SSH • PROTOCOLOS • FASTDNS • BHTTP${N}"; printf '%s\n' "        Autor: ${D}$AUTOR${N}  •  Canal: $CANAL"; printf '%s\n' "        Versao $VERSAO  •  $(hostname 2>/dev/null)  •  $(date '+%d/%m/%Y %H:%M')"; linha; }
+banner(){ clear 2>/dev/null || true; linha; printf '%s\n' "${D}${C}        ⚡  B R A B O  ⚡${N}"; printf '%s\n' "${Y}        VPS MANAGER  •  SSH • PROTOCOLOS • FASTDNS • BHTTP • HCR${N}"; printf '%s\n' "        Autor: ${D}$AUTOR${N}  •  Canal: $CANAL"; printf '%s\n' "        Versao $VERSAO  •  $(hostname 2>/dev/null)  •  $(date '+%d/%m/%Y %H:%M')"; linha; }
 ok(){ printf '%s\n' "${G}✓${N} $*"; }; aviso(){ printf '%s\n' "${Y}⚠${N} $*"; }; erro(){ printf '%s\n' "${R}✖${N} $*"; }
 pausa(){ [ "$SIMULAR" = 1 ] && return; [ -t 0 ] || return 0; printf '\nEnter para voltar...'; read -r _ </dev/tty 2>/dev/null || true; }
 pergunta(){ local p="$1" v=""; printf '%s' "${Y}➤${N} $p" >/dev/tty; read -r v </dev/tty || true; printf '%s' "$v"; }
@@ -37,8 +37,8 @@ validar_dominio(){ [[ "$1" =~ ^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0
 senha_aleatoria(){ head -c 9 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 
 status_geral(){ banner; printf '%s\n' "${D}ESTADO DA VPS${N}"; printf 'Sistema: '; . /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-Linux}"; echo "Kernel: $(uname -r)"; echo "Uptime: $(uptime -p 2>/dev/null)"; free -h | awk 'NR==2{print "RAM: "$3" usada de "$2}'; df -h / | awk 'NR==2{print "Disco: "$3" usado de "$2" ("$5")"}'; echo
- for s in ssh dropbear stunnel4 squid openvpn-server@server wg-quick@wg0 fail2ban brabovps-painel brabovps-bot brabovps-bhttp brabovps-fastdns badvpn-udpgw; do printf '%-26s %s\n' "$s" "$(servico_estado "$s")"; done
- echo; echo "Portas dos modulos:"; for p in 22 443 8443 3128 8081 1194 51820 53 7300; do printf '  %-8s %s\n' "$p" "$(porta_estado "$p")"; done
+ for s in ssh dropbear stunnel4 squid openvpn-server@server wg-quick@wg0 fail2ban brabovps-painel brabovps-bot brabovps-bhttp brabovps-hcr brabovps-fastdns badvpn-udpgw; do printf '%-26s %s\n' "$s" "$(servico_estado "$s")"; done
+ echo; echo "Portas dos modulos:"; for p in 22 443 8443 3128 8081 8880 1194 51820 53 7300; do printf '  %-8s %s\n' "$p" "$(porta_estado "$p")"; done
  echo; ss -tulnp 2>/dev/null | head -25; pausa; }
 
 # ---------- Contas SSH ----------
@@ -582,7 +582,7 @@ bhttp_instalar(){ root_ok || return; preparar; instalar_pacotes python3 curl ca-
  if id "$usuario" >/dev/null 2>&1; then echo "$usuario:$senha" | chpasswd; else useradd -m -s /bin/false "$usuario" && echo "$usuario:$senha" | chpasswd; fi
  printf 'HOST=%s\nUSUARIO=%s\nSENHA=%s\n' "$host" "$usuario" "$senha" >"$BASE/bhttp.env"; chmod 600 "$BASE/bhttp.env"
  escrever_bhttp
- cat >/etc/systemd/system/brabovps-bhttp.service <<EOF
+ cat >/etc/systemd/system/brabovps-bhttp.service /etc/systemd/system/brabovps-hcr.service <<EOF
 [Unit]
 Description=BraboVPS BHTTP Server (BHP1/BHP2) - Autor: $AUTOR
 After=network.target ssh.service
@@ -626,6 +626,405 @@ EOF
     [ "$c" = DESATIVAR ] && systemctl disable --now brabovps-bhttp && ok "BHTTP desativado" || aviso "Cancelado."; pausa;;
  0)return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
 
+# ---------- HCR proprio (servidor HCR v1 embutido) ----------
+escrever_hcr(){ mkdir -p "$MODULOS"; cat >"$MODULOS/hcr-server.py" <<'HCRPY'
+#!/usr/bin/env python3
+# HCR Server - implementacao original do BraboVPS Manager
+# Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
+# Ponte HCR (HTTP/Custom Relay) -> SSH local, para clientes compativeis
+# (ex.: HTTP Custom com transporte HCR). Somente biblioteca padrao do
+# Python 3. Sem dependencia de instalador ou binario de terceiros.
+#
+# Formato no fio (fatos publicos do protocolo HCR v1):
+#   requisicao: [code:1][versao:1=1][sessionId:16][authKey:32]
+#               [seq:8 BE][payloadLen:4 BE][payload mascarado]  (62 bytes)
+#   resposta:   [status:1][versao:1=1][seq:8 BE][payloadLen:4 BE]
+#               [payload mascarado]                              (14 bytes)
+#   codes: 1=CONNECT 2=DATA(upload) 3=POLL(download) 4=ACK 5=CLOSE 6=PING
+#   status: 0=OK 1=POLL_DATA 2=POLL_TIMEOUT 3=CLOSED 4=ERROR
+#   mascara: keystream SHA-256 em modo CTR; semente de 30 bytes =
+#     sessionId(16) + code(1) + seq BE(8) + direcao(1: 1=req, 2=resp)
+#     + contador BE(4, comeca em 0, +1 a cada bloco de 32 bytes)
+#   POLL: payload de 2 bytes BE = maxChunks (registros de ate 16 KiB).
+#   seq e o offset do fluxo: DATA carrega o offset do upload; POLL pede
+#   a partir do offset do download; ACK confirma ate o offset.
+# O authKey nao e conferido aqui: quem autentica e o SSH dentro do
+# tunel (usuario/senha da conta SSH), igual ao BHTTP proprio.
+import argparse
+import hashlib
+import socket
+import ssl
+import struct
+import sys
+import threading
+import time
+
+CONNECT, DATA, POLL, ACK, CLOSE, PING = 1, 2, 3, 4, 5, 6
+OK, POLL_DATA, POLL_TIMEOUT, CLOSED, ERROR = 0, 1, 2, 3, 4
+REQ_HEADER = 62
+MAX_PAYLOAD = 262144
+CHUNK = 16384
+SESSION_TTL = 1800
+POLL_WAIT = 25.0
+
+
+def mask(data, sid, code, seq, response):
+    if not data:
+        return data
+    seed = sid + bytes([code]) + struct.pack(">Q", seq) + \
+        bytes([2 if response else 1])
+    out = bytearray(len(data))
+    counter = 0
+    offset = 0
+    while offset < len(data):
+        key = hashlib.sha256(seed + struct.pack(">I", counter)).digest()
+        end = min(offset + 32, len(data))
+        for i in range(offset, end):
+            out[i] = data[i] ^ key[i - offset]
+        offset = end
+        counter += 1
+    return bytes(out)
+
+
+class Session:
+    """Fluxo entre o cliente HCR e o alvo (SSH local)."""
+
+    def __init__(self, sid, target_host, target_port):
+        self.sid = sid
+        self.sock = socket.create_connection((target_host, target_port),
+                                             timeout=15)
+        self.sock.settimeout(None)
+        self.buf = bytearray()      # download ainda nao confirmado
+        self.base = 0               # offset do primeiro byte de buf
+        self.up_next = 0            # proximo offset de upload esperado
+        self.cond = threading.Condition()
+        self.closed = False
+        self.last = time.time()
+        threading.Thread(target=self._reader, daemon=True).start()
+
+    def _reader(self):
+        try:
+            while True:
+                data = self.sock.recv(65536)
+                if not data:
+                    break
+                with self.cond:
+                    self.buf += data
+                    self.cond.notify_all()
+        except OSError:
+            pass
+        with self.cond:
+            self.closed = True
+            self.cond.notify_all()
+
+    def write(self, seq, data):
+        """Upload com offset: corta duplicado, aceita o restante."""
+        self.last = time.time()
+        if seq + len(data) <= self.up_next:
+            return self.up_next
+        if seq < self.up_next:
+            data = data[self.up_next - seq:]
+        if data:
+            self.sock.sendall(data)
+            self.up_next += len(data)
+        return self.up_next
+
+    def poll(self, seq, max_chunks, wait):
+        """Devolve lista de (offset, dados) a partir de seq."""
+        deadline = time.time() + wait
+        with self.cond:
+            while True:
+                start = max(seq, self.base)
+                avail = self.base + len(self.buf) - start
+                if avail > 0:
+                    out = []
+                    pos = start
+                    for _ in range(max(1, max_chunks)):
+                        piece = bytes(self.buf[pos - self.base:
+                                               pos - self.base + CHUNK])
+                        if not piece:
+                            break
+                        out.append((pos, piece))
+                        pos += len(piece)
+                    self.last = time.time()
+                    return out
+                if self.closed:
+                    return None
+                remaining = deadline - time.time()
+                if remaining <= 0:
+                    return []
+                self.cond.wait(remaining)
+
+    def ack(self, seq):
+        self.last = time.time()
+        with self.cond:
+            cut = min(max(seq - self.base, 0), len(self.buf))
+            if cut:
+                del self.buf[:cut]
+                self.base += cut
+
+    def close(self):
+        self.closed = True
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+        with self.cond:
+            self.cond.notify_all()
+
+
+class Server:
+    def __init__(self, host, port, target_host, target_port,
+                 tls_cert=None, tls_key=None):
+        self.host, self.port = host, port
+        self.target_host, self.target_port = target_host, target_port
+        self.tls_cert, self.tls_key = tls_cert, tls_key
+        self.sessions = {}
+        self.lock = threading.Lock()
+
+    def get_session(self, sid, create=False):
+        with self.lock:
+            s = self.sessions.get(sid)
+            if s is not None and s.closed and not create:
+                return s
+            if s is None and create:
+                s = Session(sid, self.target_host, self.target_port)
+                self.sessions[sid] = s
+            return s
+
+    def drop_session(self, sid):
+        with self.lock:
+            s = self.sessions.pop(sid, None)
+        if s:
+            s.close()
+
+    def gc(self):
+        while True:
+            time.sleep(120)
+            now = time.time()
+            with self.lock:
+                dead = [k for k, s in self.sessions.items()
+                        if now - s.last > SESSION_TTL]
+                olds = [self.sessions.pop(k) for k in dead]
+            for s in olds:
+                s.close()
+
+    @staticmethod
+    def recv_exact(conn, n):
+        data = bytearray()
+        while len(data) < n:
+            chunk = conn.recv(n - len(data))
+            if not chunk:
+                raise ConnectionError("conexao fechada")
+            data += chunk
+        return bytes(data)
+
+    def send_resp(self, conn, sid, code, status, seq, payload=b""):
+        body = mask(payload, sid, code, seq, True)
+        conn.sendall(bytes([status, 1]) + struct.pack(">Q", seq) +
+                     struct.pack(">I", len(body)) + body)
+
+    def handle(self, conn, addr):
+        try:
+            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            while True:
+                header = self.recv_exact(conn, REQ_HEADER)
+                code, version = header[0], header[1]
+                sid = header[2:18]
+                seq = struct.unpack(">Q", header[50:58])[0]
+                plen = struct.unpack(">I", header[58:62])[0]
+                if version != 1 or not (CONNECT <= code <= PING) \
+                        or plen > MAX_PAYLOAD:
+                    self.send_resp(conn, sid, code, ERROR, seq,
+                                   b"frame invalido")
+                    return
+                payload = mask(self.recv_exact(conn, plen), sid, code,
+                               seq, False) if plen else b""
+
+                if code == CONNECT:
+                    try:
+                        self.get_session(sid, create=True)
+                    except OSError as exc:
+                        self.send_resp(conn, sid, code, ERROR, 0,
+                                       str(exc).encode())
+                        continue
+                    self.send_resp(conn, sid, code, OK, 0)
+                elif code == PING:
+                    s = self.get_session(sid)
+                    if s:
+                        s.last = time.time()
+                    self.send_resp(conn, sid, code, OK, seq)
+                elif code == CLOSE:
+                    self.drop_session(sid)
+                    self.send_resp(conn, sid, code, CLOSED, seq)
+                    return
+                else:
+                    s = self.get_session(sid)
+                    if s is None:
+                        self.send_resp(conn, sid, code, ERROR, seq,
+                                       b"sessao desconhecida")
+                        continue
+                    if code == DATA:
+                        try:
+                            nxt = s.write(seq, payload)
+                        except OSError:
+                            self.send_resp(conn, sid, code, CLOSED, seq)
+                            continue
+                        self.send_resp(conn, sid, code, OK, nxt)
+                    elif code == ACK:
+                        s.ack(seq)
+                        self.send_resp(conn, sid, code, OK, seq)
+                    elif code == POLL:
+                        max_chunks = struct.unpack(">H", payload[:2])[0] \
+                            if len(payload) >= 2 else 1
+                        max_chunks = max(1, min(max_chunks, 64))
+                        pieces = s.poll(seq, max_chunks, POLL_WAIT)
+                        if pieces is None:
+                            self.send_resp(conn, sid, code, CLOSED, seq)
+                        elif not pieces:
+                            self.send_resp(conn, sid, code,
+                                           POLL_TIMEOUT, seq)
+                        else:
+                            for off, piece in pieces:
+                                self.send_resp(conn, sid, code,
+                                               POLL_DATA, off, piece)
+        except (ConnectionError, OSError, struct.error) as exc:
+            print(f"[hcr] {addr}: {exc}", flush=True)
+        finally:
+            try:
+                conn.close()
+            except OSError:
+                pass
+
+    def serve(self):
+        threading.Thread(target=self.gc, daemon=True).start()
+        srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        srv.bind((self.host, self.port))
+        srv.listen(256)
+        ctx = None
+        if self.tls_cert:
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.load_cert_chain(self.tls_cert, self.tls_key)
+        print(f"[hcr] ouvindo {self.host}:{self.port}"
+              f"{' (TLS)' if ctx else ''} -> "
+              f"{self.target_host}:{self.target_port}", flush=True)
+        while True:
+            conn, addr = srv.accept()
+            if ctx:
+                try:
+                    conn = ctx.wrap_socket(conn, server_side=True)
+                except (ssl.SSLError, OSError) as exc:
+                    print(f"[hcr] TLS {addr}: {exc}", flush=True)
+                    conn.close()
+                    continue
+            threading.Thread(target=self.handle, args=(conn, addr),
+                             daemon=True).start()
+
+
+def main():
+    ap = argparse.ArgumentParser(description="HCR Server - Autor: @VEM_BRABO")
+    ap.add_argument("--host", default="0.0.0.0")
+    ap.add_argument("--port", type=int, default=8880)
+    ap.add_argument("--target-host", default="127.0.0.1")
+    ap.add_argument("--target-port", type=int, default=22)
+    ap.add_argument("--tls-cert", default="")
+    ap.add_argument("--tls-key", default="")
+    args = ap.parse_args()
+    Server(args.host, args.port, args.target_host, args.target_port,
+           args.tls_cert or None, args.tls_key or None).serve()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+HCRPY
+chmod 755 "$MODULOS/hcr-server.py"; }
+hcr_cfg(){ grep -E "^$1=" "$BASE/hcr.env" 2>/dev/null | head -1 | cut -d= -f2-; }
+hcr_exportar(){ root_ok || return; [ -f "$BASE/hcr.env" ] || { aviso "HCR ainda nao instalado."; pausa; return; }
+ local dir="/root/brabovps-hcr-perfis-$(date +%F-%H%M%S)"; mkdir -p "$dir"; chmod 700 "$dir"
+ cat >"$dir/hcr-perfil.json" <<EOF
+{
+  "tipo": "hcr-ssh",
+  "autor": "$AUTOR",
+  "canal": "$CANAL",
+  "host": "$(hcr_cfg HOST)",
+  "porta": 8880,
+  "tls": "$(hcr_cfg TLS)",
+  "usuario": "$(hcr_cfg USUARIO)",
+  "senha": "$(hcr_cfg SENHA)"
+}
+EOF
+ cat >"$dir/LEIA-ME.txt" <<EOF
+HCR + SSH - Autor: $AUTOR
+No HTTP Custom (transporte HCR) ou app compativel, preencha:
+host, porta 8880, usuario e senha do arquivo hcr-perfil.json.
+TLS: $(hcr_cfg TLS) (se "sim", ative o TLS/SSL no app).
+Sem payload HTTP: o HCR usa registros binarios proprios.
+Este perfil contem a senha. Nao poste em grupo publico.
+EOF
+ chmod 600 "$dir"/*; ok "Perfis HCR exportados: $dir"; aviso "Contem a senha. Nao poste em grupo publico."; pausa; }
+hcr_instalar(){ root_ok || return; preparar; instalar_pacotes python3 curl ca-certificates iproute2 openssl || { pausa; return; }
+ local host tls; host=$(pergunta "Host HCR (dominio ou IPv4 da VPS) [$(ip_publico)]: "); host=${host:-$(ip_publico)}
+ case "$host" in ""|*" "*|*"://"*|*"/"*) erro "Host invalido. Use dominio ou IPv4, sem https://"; pausa; return;; esac
+ tls=$(pergunta "Ativar TLS no HCR? [s/N]: "); case "$tls" in s|S|sim|SIM) tls=sim;; *) tls=nao;; esac
+ local usuario senha; usuario=$(hcr_cfg USUARIO); usuario=${usuario:-hcr}
+ senha=$(hcr_cfg SENHA); [ -n "$senha" ] || senha=$(senha_aleatoria)
+ if id "$usuario" >/dev/null 2>&1; then echo "$usuario:$senha" | chpasswd; else useradd -m -s /bin/false "$usuario" && echo "$usuario:$senha" | chpasswd; fi
+ printf 'HOST=%s\nUSUARIO=%s\nSENHA=%s\nTLS=%s\n' "$host" "$usuario" "$senha" "$tls" >"$BASE/hcr.env"; chmod 600 "$BASE/hcr.env"
+ escrever_hcr
+ local extra=""
+ if [ "$tls" = sim ]; then
+  mkdir -p "$BASE/hcr-tls"; chmod 700 "$BASE/hcr-tls"
+  [ -f "$BASE/hcr-tls/cert.pem" ] || openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
+    -keyout "$BASE/hcr-tls/key.pem" -out "$BASE/hcr-tls/cert.pem" \
+    -subj "/CN=$host" -addext "subjectAltName=DNS:$host" >/dev/null 2>&1
+  chmod 600 "$BASE/hcr-tls/key.pem" "$BASE/hcr-tls/cert.pem"
+  extra=" --tls-cert $BASE/hcr-tls/cert.pem --tls-key $BASE/hcr-tls/key.pem"
+ fi
+ cat >/etc/systemd/system/brabovps-hcr.service <<EOF
+[Unit]
+Description=BraboVPS HCR Server (HTTP Custom Relay) - Autor: $AUTOR
+After=network.target ssh.service
+[Service]
+ExecStart=/usr/bin/python3 $MODULOS/hcr-server.py --host 0.0.0.0 --port 8880 --target-host 127.0.0.1 --target-port 22$extra
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target
+EOF
+ systemctl daemon-reload; systemctl enable --now brabovps-hcr \
+  || { erro "HCR nao subiu: journalctl -u brabovps-hcr -n 30"; pausa; return; }
+ if command -v ufw >/dev/null && ufw status 2>/dev/null | grep -qi "Status: active"; then ufw allow 8880/tcp; ok "UFW liberou 8880/tcp"; fi
+ aviso "Libere tambem 8880/TCP no firewall/painel do provedor da VPS."
+ sleep 1; ss -tlnp 2>/dev/null | grep -E ':8880[[:space:]]' && ok "HCR proprio ativo na porta 8880 (TLS: $tls) -> SSH" || erro "Nada ouvindo na 8880."
+ hcr_exportar; }
+menu_hcr(){ while true; do banner; cat <<EOF
+${D}HCR PROPRIO${N}  Autor: $AUTOR  •  Porta 8880/TCP  •  $(servico_estado brabovps-hcr)
+ 1 Instalar HCR (host proprio, TLS opcional)
+ 2 Estado e verificacao
+ 3 Exportar perfis do cliente
+ 4 Trocar usuario e gerar nova senha
+ 5 Reiniciar HCR
+ 6 Atualizar servidor HCR (repo do autor)
+ 7 Desativar HCR
+ 0 Voltar
+EOF
+ case "$(pergunta 'Escolha: ')" in
+ 1)hcr_instalar;;
+ 2) printf 'Servico: %s\n' "$(servico_estado brabovps-hcr)"; ss -tlnp 2>/dev/null | grep -E ':8880[[:space:]]' || aviso "Nada ouvindo na porta 8880."; pausa;;
+ 3)hcr_exportar;;
+ 4) root_ok || continue; [ -f "$BASE/hcr.env" ] || { aviso "HCR ainda nao instalado."; pausa; continue; }
+    local u p; u=$(pergunta "Novo usuario HCR: "); validar_usuario "$u" || { erro "Usuario invalido."; pausa; continue; }
+    p=$(senha_aleatoria)
+    if id "$u" >/dev/null 2>&1; then echo "$u:$p" | chpasswd; else useradd -m -s /bin/false "$u" && echo "$u:$p" | chpasswd; fi
+    sed -i "s/^USUARIO=.*/USUARIO=$u/;s/^SENHA=.*/SENHA=$p/" "$BASE/hcr.env"
+    ok "Usuario/senha HCR trocados. Senha antiga invalidada."; hcr_exportar;;
+ 5) root_ok && systemctl restart brabovps-hcr && ok "HCR reiniciado"; pausa;;
+ 6) root_ok || continue; if curl -fsSL "$REPO_RAW/modulos/hcr-server.py" -o "$MODULOS/hcr-server.py" && python3 -m py_compile "$MODULOS/hcr-server.py"; then systemctl restart brabovps-hcr; ok "HCR atualizado pelo repo do autor."; else erro "Falha ao atualizar HCR."; fi; pausa;;
+ 7) root_ok || continue; local c; c=$(pergunta "Digite DESATIVAR para desligar o HCR: ")
+    [ "$c" = DESATIVAR ] && systemctl disable --now brabovps-hcr && ok "HCR desativado" || aviso "Cancelado."; pausa;;
+ 0)return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
+
 # ---------- Firewall ----------
 menu_firewall(){ while true; do banner; cat <<EOF
 ${D}FIREWALL / SEGURANCA${N}
@@ -638,7 +1037,7 @@ ${D}FIREWALL / SEGURANCA${N}
 EOF
  case "$(pergunta 'Escolha: ')" in
  1) root_ok || continue; instalar_pacotes ufw fail2ban || { pausa; continue; }
-    ufw allow OpenSSH; ufw allow 443/tcp; ufw allow 8443/tcp; ufw allow 8081/tcp
+    ufw allow OpenSSH; ufw allow 443/tcp; ufw allow 8443/tcp; ufw allow 8081/tcp; ufw allow 8880/tcp
     ufw allow 1194/udp; ufw allow 51820/udp; ufw allow 53/udp
     ufw --force enable; systemctl enable --now fail2ban; ok "Firewall ativo (Squid 3128 e UDPGW 7300 ficam locais)"; pausa;;
  2) ufw status numbered 2>/dev/null || aviso "UFW nao instalado"; pausa;;
@@ -677,7 +1076,7 @@ class H(BaseHTTPRequestHandler):
 <style>body{{background:#071018;color:#e8f6ff;font-family:Arial;margin:30px}}h1{{color:#22d3ee}}.card{{background:#0d1b28;border:1px solid #164e63;border-radius:16px;padding:18px;margin:14px 0}}pre{{white-space:pre-wrap}}</style></head>
 <body><h1>⚡ BraboVPS Manager</h1><p>Autor: @VEM_BRABO • <a style=color:#facc15 href=https://t.me/allsourcesbr_canal>AllSources BR</a></p>
 <div class=card><h2>Sistema</h2><pre>{html.escape(saida('uptime; free -h; df -h /'))}</pre></div>
-<div class=card><h2>Servicos</h2><pre>{html.escape(saida('for s in ssh dropbear stunnel4 squid openvpn-server@server wg-quick@wg0 fail2ban brabovps-bhttp brabovps-fastdns badvpn-udpgw; do echo "$s: $(systemctl is-active $s 2>/dev/null)"; done'))}</pre></div>
+<div class=card><h2>Servicos</h2><pre>{html.escape(saida('for s in ssh dropbear stunnel4 squid openvpn-server@server wg-quick@wg0 fail2ban brabovps-bhttp brabovps-hcr brabovps-fastdns badvpn-udpgw; do echo "$s: $(systemctl is-active $s 2>/dev/null)"; done'))}</pre></div>
 <div class=card><h2>Portas</h2><pre>{html.escape(saida('ss -tuln | head -30'))}</pre></div></body></html>"""
         b=corpo.encode(); self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
     def log_message(self,*a): pass
@@ -698,7 +1097,7 @@ while True:
         for up in api("getUpdates",{"offset":offset,"timeout":25}).get("result",[]):
             offset=up["update_id"]+1; msg=up.get("message") or {}; chat=str((msg.get("chat") or {}).get("id","")); texto=msg.get("text","")
             if not ADMIN or chat!=ADMIN: continue
-            if texto.startswith("/status"): enviar(chat,subprocess.getoutput("uptime; free -h; df -h /; for s in ssh brabovps-bhttp brabovps-fastdns; do echo $s: $(systemctl is-active $s 2>/dev/null); done"))
+            if texto.startswith("/status"): enviar(chat,subprocess.getoutput("uptime; free -h; df -h /; for s in ssh brabovps-bhttp brabovps-hcr brabovps-fastdns; do echo $s: $(systemctl is-active $s 2>/dev/null); done"))
             elif texto.startswith("/usuarios"): enviar(chat,subprocess.getoutput("cat /etc/brabovps/dados/usuarios.db 2>/dev/null || echo nenhum"))
             elif texto.startswith("/start"): enviar(chat,"⚡ BraboVPS Manager\nAutor: @VEM_BRABO\n/status /usuarios")
     except Exception: time.sleep(5)
@@ -751,26 +1150,29 @@ instalar_self(){ root_ok || return; preparar; instalar_pacotes curl ca-certifica
  local origem; origem="$(dirname "$0")/modulos"
  if [ -f "$origem/instalar-fastdns.sh" ]; then install -m 755 "$origem/instalar-fastdns.sh" "$MODULOS/instalar-fastdns.sh"
  else curl -fsSL "$REPO_RAW/modulos/instalar-fastdns.sh" -o "$MODULOS/instalar-fastdns.sh" && chmod 755 "$MODULOS/instalar-fastdns.sh"; fi
- escrever_bhttp
+ escrever_bhttp; escrever_hcr
  if [ -f "$0" ] && [ "$0" != "/usr/local/bin/brabovps" ]; then install -m 755 "$0" /usr/local/bin/brabovps; fi
  ok "Comando instalado: brabovps (modulos em $MODULOS)"; aviso "Abra com: sudo brabovps"; }
 atualizar_self(){ root_ok || return
  if curl -fsSL "$REPO_RAW/brabovps.sh" -o /tmp/brabovps.sh && bash -n /tmp/brabovps.sh \
   && curl -fsSL "$REPO_RAW/modulos/instalar-fastdns.sh" -o "$MODULOS/instalar-fastdns.sh" \
   && curl -fsSL "$REPO_RAW/modulos/bhttp-server.py" -o "$MODULOS/bhttp-server.py" \
-  && python3 -m py_compile "$MODULOS/bhttp-server.py"; then
-  chmod 755 "$MODULOS/instalar-fastdns.sh" "$MODULOS/bhttp-server.py"
+  && curl -fsSL "$REPO_RAW/modulos/hcr-server.py" -o "$MODULOS/hcr-server.py" \
+  && python3 -m py_compile "$MODULOS/bhttp-server.py" "$MODULOS/hcr-server.py"; then
+  chmod 755 "$MODULOS/instalar-fastdns.sh" "$MODULOS/bhttp-server.py" "$MODULOS/hcr-server.py"
+  systemctl restart brabovps-bhttp brabovps-hcr 2>/dev/null || true
   install -m 755 /tmp/brabovps.sh /usr/local/bin/brabovps; ok "Atualizado pelo GitHub do autor ($AUTOR)."
  else erro "Falha ao atualizar."; fi; pausa; }
 desinstalar(){ root_ok || return; local c; c=$(pergunta "Digite REMOVER para desinstalar o gerenciador: "); [ "$c" = REMOVER ] || { aviso "Cancelado."; return 1; }
- systemctl disable --now brabovps-painel brabovps-bot brabovps-bhttp 2>/dev/null || true
+ systemctl disable --now brabovps-painel brabovps-bot brabovps-bhttp brabovps-hcr 2>/dev/null || true
  rm -f /usr/local/bin/brabovps /etc/systemd/system/brabovps-painel.service /etc/systemd/system/brabovps-bot.service /etc/systemd/system/brabovps-bhttp.service
  systemctl daemon-reload; ok "Gerenciador removido. Dados em $BASE preservados."; }
 verificar(){ banner; echo "${D}VERIFICACAO DE MODULOS E DEPENDENCIAS${N}"; local c
  for c in bash curl systemctl ss apt-get python3; do command -v "$c" >/dev/null && ok "$c" || aviso "$c ausente (instalado sob demanda)"; done
  [ -f "$MODULOS/instalar-fastdns.sh" ] && ok "Modulo FastDNS proprio: $MODULOS/instalar-fastdns.sh" || aviso "Modulo FastDNS sera baixado do repo do autor"
  [ -f "$MODULOS/bhttp-server.py" ] && ok "Servidor BHTTP proprio: $MODULOS/bhttp-server.py" || aviso "BHTTP embutido no brabovps.sh (instalado pelo menu)"
- for s in ssh dropbear stunnel4 squid openvpn-server@server wg-quick@wg0 brabovps-bhttp brabovps-fastdns badvpn-udpgw; do printf '  %-26s %s\n' "$s" "$(servico_estado "$s")"; done
+ [ -f "$MODULOS/hcr-server.py" ] && ok "Servidor HCR proprio: $MODULOS/hcr-server.py" || aviso "HCR embutido no brabovps.sh (instalado pelo menu)"
+ for s in ssh dropbear stunnel4 squid openvpn-server@server wg-quick@wg0 brabovps-bhttp brabovps-hcr brabovps-fastdns badvpn-udpgw; do printf '  %-26s %s\n' "$s" "$(servico_estado "$s")"; done
  echo "Autor: $AUTOR"; echo "Canal: $CANAL"; echo "Repo: https://github.com/allsourcesbroficial/brabovps-manager"; pausa; }
 ajuda(){ banner; cat <<EOF
 Uso:
@@ -778,6 +1180,7 @@ Uso:
   sudo brabovps --instalar   instala o comando brabovps + modulos
   brabovps --status          estado da VPS
   sudo brabovps --bhttp      gerenciador BHTTP proprio
+  sudo brabovps --hcr        gerenciador HCR proprio
   sudo brabovps --fastdns    gerenciador FastDNS proprio
   brabovps --verificar       confere modulos/dependencias
   brabovps --simular         previa sem alterar nada
@@ -793,22 +1196,23 @@ ${D}MENU PRINCIPAL${N}
   3  Protocolos (OpenSSH/Dropbear/Stunnel/Squid/WireGuard/OpenVPN/BadVPN)
   4  FastDNS proprio (SlowDNS + SSH)
   5  BHTTP proprio (BHP1/BHP2 + SSH)
-  6  Painel web + Bot Telegram
-  7  Firewall / Seguranca
-  8  Diagnostico
-  9  Backup completo
- 10  Atualizar BraboVPS
- 11  Desinstalar gerenciador
+  6  HCR proprio (HTTP Custom + SSH)
+  7  Painel web + Bot Telegram
+  8  Firewall / Seguranca
+  9  Diagnostico
+ 10  Backup completo
+ 11  Atualizar BraboVPS
+ 12  Desinstalar gerenciador
   0  Sair
 EOF
- case "$(pergunta 'Escolha: ')" in 1)status_geral;;2)menu_ssh;;3)menu_protocolos;;4)menu_fastdns;;5)menu_bhttp;;6)menu_painel_bot;;7)menu_firewall;;8)diagnostico;;9)backup;;10)atualizar_self;;11)desinstalar && return;;0)ok "Ate logo. $AUTOR";return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
-simulacao(){ banner; echo "${D}MENU PRINCIPAL (SIMULACAO)${N}"; echo " 1 Estado  2 SSH  3 Protocolos  4 FastDNS  5 BHTTP"; echo " 6 Painel+Bot  7 Firewall  8 Diagnostico  9 Backup"; echo "10 Atualizar  11 Desinstalar  0 Sair"; [ -n "$ACAO" ] && echo "Acao simulada: $ACAO"; ok "Simulacao: nada foi alterado."; }
+ case "$(pergunta 'Escolha: ')" in 1)status_geral;;2)menu_ssh;;3)menu_protocolos;;4)menu_fastdns;;5)menu_bhttp;;6)menu_hcr;;7)menu_painel_bot;;8)menu_firewall;;9)diagnostico;;10)backup;;11)atualizar_self;;12)desinstalar && return;;0)ok "Ate logo. $AUTOR";return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
+simulacao(){ banner; echo "${D}MENU PRINCIPAL (SIMULACAO)${N}"; echo " 1 Estado  2 SSH  3 Protocolos  4 FastDNS  5 BHTTP  6 HCR"; echo " 7 Painel+Bot  8 Firewall  9 Diagnostico  10 Backup"; echo "11 Atualizar  12 Desinstalar  0 Sair"; [ -n "$ACAO" ] && echo "Acao simulada: $ACAO"; ok "Simulacao: nada foi alterado."; }
 if [ "$SIMULAR" = 1 ]; then
- case "$ACAO" in ""|--instalar|--bhttp|--fastdns) simulacao;; --ajuda|-h)ajuda;; --status)status_geral;; --verificar)verificar;; esac
+ case "$ACAO" in ""|--instalar|--bhttp|--fastdns|--hcr) simulacao;; --ajuda|-h)ajuda;; --status)status_geral;; --verificar)verificar;; esac
 else
  case "$ACAO" in
   --ajuda|-h)ajuda;; --status)status_geral;; --verificar)verificar;;
-  --instalar)instalar_self;; --bhttp)menu_bhttp;; --fastdns)menu_fastdns;;
+  --instalar)instalar_self;; --bhttp)menu_bhttp;; --fastdns)menu_fastdns;; --hcr)menu_hcr;;
   "")menu_principal;;
  esac
 fi

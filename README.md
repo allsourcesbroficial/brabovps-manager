@@ -1,4 +1,4 @@
-# ⚡ BraboVPS Manager 2.0.1
+# ⚡ BraboVPS Manager 2.1.0
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
@@ -12,12 +12,12 @@ e interface bonita no terminal.
 curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/brabovps.sh" -o /tmp/brabovps.sh && sudo bash /tmp/brabovps.sh --instalar && sudo brabovps
 ```
 
-Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo fastdns`
+Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brabovps --hcr` · `sudo fastdns`
 
 ## Controle total, sem depender de outro autor
 
 - Todo o código do gerenciador e dos módulos está **neste repositório**,
-  sob controle do autor: `brabovps.sh`, `modulos/bhttp-server.py`,
+  sob controle do autor: `brabovps.sh`, `modulos/bhttp-server.py`, `modulos/hcr-server.py`,
   `modulos/instalar-fastdns.sh`, tutoriais e testes.
 - **Nenhum instalador de terceiros** é baixado ou executado. As únicas
   dependências externas são pacotes oficiais Debian/Ubuntu instalados
@@ -39,6 +39,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo fast
 | BadVPN UDPGW | 7300 local | pacote oficial da distro + serviço systemd |
 | FastDNS próprio | 53/UDP | SlowDNS/DNSTT → SSH, gerenciador `fastdns`, perfil exportado |
 | BHTTP próprio | 8081/TCP | servidor BHP1/BHP2 original → SSH, perfil exportado |
+| HCR próprio | 8880/TCP | servidor HCR v1 original (HTTP Custom) → SSH, TLS opcional, perfil exportado |
 | Painel web local | 8899 local | status com token, acesso por túnel SSH |
 | Bot Telegram | — | `/status` e `/usuarios`, só o admin |
 | Firewall | — | UFW + Fail2ban com as regras dos módulos |
@@ -50,6 +51,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo fast
 brabovps --verificar
 brabovps --simular
 python3 testes/teste-bhttp.py
+python3 testes/teste-hcr.py
 ```
 
 ## Limites honestos
@@ -59,3 +61,6 @@ python3 testes/teste-bhttp.py
 - FastDNS precisa dos registros DNS manuais (A `ns` + NS `fastdns`,
   proxy desligado) e da porta 53/UDP liberada no provedor.
 - BadVPN depende do pacote oficial existir na distro (universe).
+- HCR foi implementado do zero a partir dos fatos públicos do protocolo
+  e testado com cliente próprio; a prova final é conectar o HTTP Custom
+  real na VPS.

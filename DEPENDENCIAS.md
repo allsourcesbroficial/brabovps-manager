@@ -1,9 +1,10 @@
-# Dependências e controle — BraboVPS Manager 2.0.1
+# Dependências e controle — BraboVPS Manager 2.1.0
 Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
 ## Próprios neste repositório (controle total do autor)
-- `brabovps.sh` — instalador + gerenciador (inclui o servidor BHTTP embutido).
+- `brabovps.sh` — instalador + gerenciador (inclui os servidores BHTTP e HCR embutidos).
 - `modulos/bhttp-server.py` — servidor BHTTP BHP1/BHP2 original (Python stdlib).
+- `modulos/hcr-server.py` — servidor HCR v1 original (Python stdlib, TLS opcional).
 - `modulos/instalar-fastdns.sh` — FastDNS próprio (instalador + gerenciador).
 - `docs/`, `testes/`, `assets/`.
 
@@ -25,5 +26,5 @@ Cada pacote sob a sua licença, instalado pelo gerenciador da distro.
 
 ## O que NÃO existe mais (desde v2.0.0)
 - Nenhum instalador/gerenciador de outro autor é baixado, executado ou
-  copiado. BHTTP e FastDNS são implementação própria/legal.
+  copiado. BHTTP, HCR e FastDNS são implementação própria/legal.
 - Nenhum nome, ID ou código de outro autor neste repositório.
