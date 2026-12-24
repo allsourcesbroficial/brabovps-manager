@@ -1,0 +1,77 @@
+⚡ SUPORTE BRABOVPS MANAGER — COMO REPORTAR UM ERRO
+Autor: @VEM_BRABO
+Canal: https://t.me/allsourcesbr_canal
+
+Deu erro no BraboVPS Manager? Não poste senha, token, chave nem IP em grupo público. Use o suporte oficial pelo GitHub: o próprio gerenciador monta um relatório sanitizado, sem os seus dados secretos, e você revisa tudo antes de postar. Nada é enviado sozinho.
+
+O QUE VOCÊ PRECISA
+Uma VPS Debian ou Ubuntu com o BraboVPS Manager instalado, a partir da versão 2.3.0.
+Uma conta no GitHub para postar o erro. Se ainda não tiver, crie grátis em:
+https://github.com/signup
+
+PASSO 1 — ATUALIZE ANTES DE REPORTAR
+Muito erro já foi corrigido em versão nova. Abra o gerenciador:
+sudo brabovps
+Entre no menu 11 Atualizar, espere terminar e teste de novo o que deu erro. Se funcionar, pronto, não precisa reportar.
+
+PASSO 2 — ANOTE O QUE ACONTECEU
+Antes de abrir o suporte, anote:
+Qual menu e qual opção você usou.
+O que você esperava que acontecesse.
+A mensagem de erro completa que apareceu na tela.
+Se foi a primeira vez ou se acontece sempre.
+Print ajuda, mas esconda IP, senha, token e chave antes de anexar.
+
+PASSO 3 — ABRA O SUPORTE NO GERENCIADOR
+Com o gerenciador aberto, entre no menu 13 Suporte, reportar erro no GitHub.
+Ou abra direto com um comando só:
+sudo brabovps --suporte
+
+PASSO 4 — ESCOLHA A OPÇÃO CERTA
+1 Reportar erro: gera o relatório sanitizado e o link pronto para postar.
+2 Ver erros já reportados: confira se alguém já reportou o mesmo problema. Se já existir, não abra outro igual, acompanhe aquele.
+3 Só gerar relatório local: cria o relatório na VPS sem abrir link nenhum, para você ler antes.
+0 Voltar: sai do suporte sem fazer nada.
+
+PASSO 5 — REVISE O RELATÓRIO
+Escolhendo a opção 1, o gerenciador mostra a prévia do relatório. Ele já mascara sozinho IP, hostname, senha, token, chave e credencial em link. Mesmo assim, leia tudo com calma. Se aparecer qualquer dado seu que não devia estar ali, apague essa parte antes de postar.
+
+PASSO 6 — ABRA O LINK E PREENCHA
+O gerenciador mostra um link pronto do GitHub já com o formulário de erro. Abra o link no navegador, entre com a sua conta GitHub e confira os campos:
+Versão do BraboVPS que você está usando.
+Módulo onde deu o erro, por exemplo SSH, FastDNS, BHTTP ou HCR.
+Sistema da VPS, por exemplo Ubuntu ou Debian.
+Passo a passo do que você fez até o erro aparecer.
+Mensagem de erro completa.
+Relatório sanitizado gerado pelo menu 13.
+Caixinha de confirmação de que você não colou senha, token, chave nem IP. Marque ela.
+Depois clique no botão verde para enviar. Pronto, seu erro foi reportado.
+
+PASSO 7 — ACOMPANHE A CORREÇÃO
+Erros reportados ficam aqui:
+https://github.com/allsourcesbroficial/brabovps-manager/issues
+O suporte confere os erros novos automaticamente. Quando o erro é confirmado e a correção passa nos testes, sai uma versão nova e a resposta é postada no seu próprio reporte, avisando a versão corrigida.
+Aí é só atualizar na sua VPS: menu 11 Atualizar, ou rodar o comando de instalação de novo:
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/brabovps.sh" -o /tmp/brabovps.sh && sudo bash /tmp/brabovps.sh --instalar && sudo brabovps
+Teste o que tinha dado erro e responda no seu reporte se resolveu. Se continuar, gere um relatório novo pelo menu 13 e poste no mesmo reporte, sem abrir outro.
+
+REGRAS DE SEGURANÇA DO SUPORTE
+Nunca poste senha da VPS, senha de usuário SSH, token de bot, chave privada, perfil exportado com senha nem IP da sua VPS.
+Ninguém do suporte vai pedir sua senha ou acesso à sua VPS. Quem pedir, não é do suporte.
+Não baixe arquivo nem rode comando que estranho mandar no seu reporte. Atualização oficial é só pelo menu 11 ou pelo comando oficial acima.
+Se você postou algum segredo sem querer, apague a postagem na hora e troque a senha ou o token exposto.
+
+O QUE O SUPORTE NÃO RESOLVE
+Problema do provedor da VPS, como VPS desligada, firewall do painel ou cobrança, é com a empresa onde você alugou a VPS.
+Senha esquecida da VPS ou do GitHub também não passa pelo suporte, use a recuperação de cada serviço.
+
+RESUMO RÁPIDO
+Atualize no menu 11 e teste de novo.
+Continuou o erro, abra o menu 13.
+Opção 1 gera o relatório sanitizado e o link.
+Revise, preencha o formulário no GitHub e envie.
+Acompanhe a resposta no seu reporte e atualize quando sair a correção.
+
+Autor: @VEM_BRABO
+Canal: https://t.me/allsourcesbr_canal
+Repositório oficial: https://github.com/allsourcesbroficial/brabovps-manager

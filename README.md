@@ -94,3 +94,5 @@ openssl pkeyutl -verify -pubin -inkey /tmp/CHAVE-PUBLICA.pem -rawin -in /tmp/SHA
 ## 🐛 Suporte — reportar erro
 
 Menu **13** do gerenciador (ou `sudo brabovps --suporte`): gera relatório **sanitizado** (sem senha, token, chave, IP nem hostname) e link pronto para abrir issue em https://github.com/allsourcesbroficial/brabovps-manager/issues — você revisa e posta com sua conta GitHub. Nenhum token fica no script e nada é enviado sozinho.
+
+Tutorial completo de suporte (texto puro, pronto para colar no Telegram): [docs/tutorial-suporte-brabovps.txt](docs/tutorial-suporte-brabovps.txt) — passo a passo do menu 13, o que preencher no formulário, regras de segurança e como acompanhar a correção.
