@@ -1,4 +1,4 @@
-# Dependências e controle — BraboVPS Manager 2.0.0
+# Dependências e controle — BraboVPS Manager 2.0.1
 Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
 ## Próprios neste repositório (controle total do autor)
@@ -23,7 +23,7 @@ Cada pacote sob a sua licença, instalado pelo gerenciador da distro.
 - api.ipify.org — apenas para mostrar o IP público (diagnóstico/perfis).
 - api.telegram.org — apenas o bot, se o autor configurar.
 
-## O que NÃO existe mais (v2.0.0)
+## O que NÃO existe mais (desde v2.0.0)
 - Nenhum instalador/gerenciador de outro autor é baixado, executado ou
   copiado. BHTTP e FastDNS são implementação própria/legal.
 - Nenhum nome, ID ou código de outro autor neste repositório.

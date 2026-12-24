@@ -5,15 +5,17 @@
 # livre CC0/dominio publico, compilado na VPS a partir da fonte oficial
 # (www.bamsoftware.com). Nenhum instalador de terceiros e usado.
 set -uo pipefail
-VERSAO="2.0.0"; AUTOR="@VEM_BRABO"; CANAL="https://t.me/allsourcesbr_canal"
+VERSAO="2.0.1"; AUTOR="@VEM_BRABO"; CANAL="https://t.me/allsourcesbr_canal"
 BASE="/etc/brabovps/fastdns"; BIN="/usr/local/bin/dnstt-server"
 SERVICO="brabovps-fastdns"; DNSTT_FONTE="https://www.bamsoftware.com/git/dnstt.git"
 SIMULAR=0; SEM_COR=0; DOMINIO=""; ACAO=""
 while [ $# -gt 0 ]; do case "$1" in
   --simular|--sim) SIMULAR=1;; --sem-cor) SEM_COR=1;;
-  --dominio) DOMINIO="${2:-}"; shift;;
-  --gerenciar|--menu) ACAO=menu;; --status) ACAO=status;;
-  --ajuda|-h) ACAO=ajuda;; *) echo "Opcao desconhecida: $1" >&2; exit 2;;
+  --dominio) [ -n "${2:-}" ] && [ "${2#--}" = "$2" ] || { echo "Falta o dominio depois de --dominio" >&2; exit 2; }; DOMINIO="$2"; shift;;
+  --gerenciar|--menu|--status|--ajuda|-h)
+    [ -z "$ACAO" ] || { echo "Opcoes conflitantes: $ACAO e $1" >&2; exit 2; }
+    case "$1" in --gerenciar|--menu) ACAO=menu;; --status) ACAO=status;; *) ACAO=ajuda;; esac;;
+  *) echo "Opcao desconhecida: $1" >&2; exit 2;;
 esac; shift; done
 if [ "$SEM_COR" = 1 ] || [ -n "${NO_COLOR:-}" ] || [ ! -t 1 ]; then C="";D="";G="";Y="";R="";N=""; else C=$'\033[36m';D=$'\033[1m';G=$'\033[32m';Y=$'\033[33m';R=$'\033[31m';N=$'\033[0m'; fi
 linha(){ printf '%s\n' "${C}════════════════════════════════════════════════════════════${N}"; }
@@ -177,11 +179,12 @@ Canal: $CANAL
 EOF
 }
 
-case "$ACAO" in
-  ajuda) ajuda;;
-  status) status_fastdns;;
-  menu) menu;;
-  "") if [ "$SIMULAR" = 1 ]; then banner; echo "${D}GERENCIAR FASTDNS (SIMULACAO)${N}"; echo " 1 Instalar  2 Estado  3 Exportar  4 Trocar senha"; echo " 5 Reiniciar  6 Atualizar motor  7 Desativar  0 Sair"; ok "Simulacao: nada foi alterado.";
-      elif [ -n "$DOMINIO" ]; then instalar;
-      else menu; fi;;
-esac
+simulacao(){ banner; echo "${D}GERENCIAR FASTDNS (SIMULACAO)${N}"; echo " 1 Instalar  2 Estado  3 Exportar  4 Trocar senha"; echo " 5 Reiniciar  6 Atualizar motor  7 Desativar  0 Sair"; [ -n "$DOMINIO" ] && echo "Dominio simulado: $DOMINIO"; ok "Simulacao: nada foi alterado."; }
+if [ "$SIMULAR" = 1 ]; then
+  case "$ACAO" in ajuda)ajuda;; status)status_fastdns;; *)simulacao;; esac
+else
+  case "$ACAO" in
+    ajuda) ajuda;; status) status_fastdns;; menu) menu;;
+    "") if [ -n "$DOMINIO" ]; then instalar; else menu; fi;;
+  esac
+fi

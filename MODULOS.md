@@ -1,4 +1,4 @@
-# Mapa de módulos — BraboVPS Manager 2.0.0
+# Mapa de módulos — BraboVPS Manager 2.0.1
 Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
 Regra do projeto: só entra código próprio ou código cuja licença permite

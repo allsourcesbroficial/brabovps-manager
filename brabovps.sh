@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BraboVPS Manager 2.0.0 - codigo original, todos os modulos proprios
+# BraboVPS Manager 2.0.1 - codigo original, todos os modulos proprios
 # Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 # SSH, protocolos, FastDNS e BHTTP proprios, painel, bot, firewall,
 # diagnostico e backup. Sem dependencia de instalador de terceiros:
@@ -7,12 +7,18 @@
 # (CC0), compilado da fonte oficial. Tudo sob controle do autor em
 # https://github.com/allsourcesbroficial/brabovps-manager
 set -uo pipefail
-VERSAO="2.0.0"; AUTOR="@VEM_BRABO"; CANAL="https://t.me/allsourcesbr_canal"
+VERSAO="2.0.1"; AUTOR="@VEM_BRABO"; CANAL="https://t.me/allsourcesbr_canal"
 REPO_RAW="https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main"
 BASE="/etc/brabovps"; DADOS="$BASE/dados"; LOG="/var/log/brabovps.log"
 MODULOS="/opt/brabovps/modulos"
-SIMULAR=0; SEM_COR=0
-for a in "$@"; do case "$a" in --simular|--sim) SIMULAR=1;; --sem-cor) SEM_COR=1;; esac; done
+SIMULAR=0; SEM_COR=0; ACAO=""
+while [ $# -gt 0 ]; do case "$1" in
+ --simular|--sim) SIMULAR=1;;
+ --sem-cor) SEM_COR=1;;
+ --ajuda|-h|--status|--verificar|--instalar|--bhttp|--fastdns)
+   [ -z "$ACAO" ] || { echo "Opcoes conflitantes: $ACAO e $1" >&2; exit 2; }; ACAO="$1";;
+ *) echo "Opcao desconhecida: $1" >&2; exit 2;;
+esac; shift; done
 if [ "$SEM_COR" = 1 ] || [ -n "${NO_COLOR:-}" ] || [ ! -t 1 ]; then C="";D="";G="";Y="";R="";N=""; else C=$'\033[36m';D=$'\033[1m';G=$'\033[32m';Y=$'\033[33m';R=$'\033[31m';N=$'\033[0m'; fi
 linha(){ printf '%s\n' "${C}════════════════════════════════════════════════════════════${N}"; }
 banner(){ clear 2>/dev/null || true; linha; printf '%s\n' "${D}${C}        ⚡  B R A B O  ⚡${N}"; printf '%s\n' "${Y}        VPS MANAGER  •  SSH • PROTOCOLOS • FASTDNS • BHTTP${N}"; printf '%s\n' "        Autor: ${D}$AUTOR${N}  •  Canal: $CANAL"; printf '%s\n' "        Versao $VERSAO  •  $(hostname 2>/dev/null)  •  $(date '+%d/%m/%Y %H:%M')"; linha; }
@@ -756,7 +762,7 @@ atualizar_self(){ root_ok || return
   chmod 755 "$MODULOS/instalar-fastdns.sh" "$MODULOS/bhttp-server.py"
   install -m 755 /tmp/brabovps.sh /usr/local/bin/brabovps; ok "Atualizado pelo GitHub do autor ($AUTOR)."
  else erro "Falha ao atualizar."; fi; pausa; }
-desinstalar(){ root_ok || return; local c; c=$(pergunta "Digite REMOVER para desinstalar o gerenciador: "); [ "$c" = REMOVER ] || return
+desinstalar(){ root_ok || return; local c; c=$(pergunta "Digite REMOVER para desinstalar o gerenciador: "); [ "$c" = REMOVER ] || { aviso "Cancelado."; return 1; }
  systemctl disable --now brabovps-painel brabovps-bot brabovps-bhttp 2>/dev/null || true
  rm -f /usr/local/bin/brabovps /etc/systemd/system/brabovps-painel.service /etc/systemd/system/brabovps-bot.service /etc/systemd/system/brabovps-bhttp.service
  systemctl daemon-reload; ok "Gerenciador removido. Dados em $BASE preservados."; }
@@ -795,11 +801,14 @@ ${D}MENU PRINCIPAL${N}
  11  Desinstalar gerenciador
   0  Sair
 EOF
- case "$(pergunta 'Escolha: ')" in 1)status_geral;;2)menu_ssh;;3)menu_protocolos;;4)menu_fastdns;;5)menu_bhttp;;6)menu_painel_bot;;7)menu_firewall;;8)diagnostico;;9)backup;;10)atualizar_self;;11)desinstalar;return;;0)ok "Ate logo. $AUTOR";return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
-case "${1:-}" in
- --ajuda|-h)ajuda;; --status)status_geral;; --verificar)verificar;;
- --simular|--sim)banner; echo "${D}MENU PRINCIPAL (SIMULACAO)${N}"; echo " 1 Estado  2 SSH  3 Protocolos  4 FastDNS  5 BHTTP"; echo " 6 Painel+Bot  7 Firewall  8 Diagnostico  9 Backup"; echo "10 Atualizar  11 Desinstalar  0 Sair"; ok "Simulacao: nada foi alterado.";;
- --instalar)instalar_self;; --bhttp)menu_bhttp;; --fastdns)menu_fastdns;;
- "") if [ "$SIMULAR" = 1 ]; then "$0" --simular; else menu_principal; fi;;
- *)erro "Opcao desconhecida: $1"; ajuda; exit 2;;
-esac
+ case "$(pergunta 'Escolha: ')" in 1)status_geral;;2)menu_ssh;;3)menu_protocolos;;4)menu_fastdns;;5)menu_bhttp;;6)menu_painel_bot;;7)menu_firewall;;8)diagnostico;;9)backup;;10)atualizar_self;;11)desinstalar && return;;0)ok "Ate logo. $AUTOR";return;;*)aviso "Opcao invalida";sleep 1;;esac; done; }
+simulacao(){ banner; echo "${D}MENU PRINCIPAL (SIMULACAO)${N}"; echo " 1 Estado  2 SSH  3 Protocolos  4 FastDNS  5 BHTTP"; echo " 6 Painel+Bot  7 Firewall  8 Diagnostico  9 Backup"; echo "10 Atualizar  11 Desinstalar  0 Sair"; [ -n "$ACAO" ] && echo "Acao simulada: $ACAO"; ok "Simulacao: nada foi alterado."; }
+if [ "$SIMULAR" = 1 ]; then
+ case "$ACAO" in ""|--instalar|--bhttp|--fastdns) simulacao;; --ajuda|-h)ajuda;; --status)status_geral;; --verificar)verificar;; esac
+else
+ case "$ACAO" in
+  --ajuda|-h)ajuda;; --status)status_geral;; --verificar)verificar;;
+  --instalar)instalar_self;; --bhttp)menu_bhttp;; --fastdns)menu_fastdns;;
+  "")menu_principal;;
+ esac
+fi
