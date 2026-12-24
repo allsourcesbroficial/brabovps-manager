@@ -1,4 +1,4 @@
-# Mapa de módulos — BraboVPS Manager 2.2.2
+# Mapa de módulos — BraboVPS Manager 2.3.0
 Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
 Regra do projeto: só entra código próprio ou código cuja licença permite
@@ -24,3 +24,5 @@ teste BHP1/BHP2 com payload HTTP e eco de 65.000 bytes
 (`testes/teste-hcr.py`), painel com token (401/200).
 Prova final de cada protocolo: VPS descartável real + celular.
 | Proteção | ofuscação + SHA-256 em cada arquivo + assinatura Ed25519 nas atualizações | completo (desde 2.2.0) |
+
+- **Suporte GitHub Issues** (menu 13): relatório sanitizado + link pré-preenchido; template `.github/ISSUE_TEMPLATE/erro.yml`.

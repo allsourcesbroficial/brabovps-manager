@@ -1,4 +1,4 @@
-# ⚡ BraboVPS Manager 2.2.2
+# ⚡ BraboVPS Manager 2.3.0
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
@@ -90,3 +90,7 @@ curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manag
 base64 -d /tmp/ASSINATURA.txt > /tmp/assinatura.bin
 openssl pkeyutl -verify -pubin -inkey /tmp/CHAVE-PUBLICA.pem -rawin -in /tmp/SHA256SUMS.txt -sigfile /tmp/assinatura.bin && echo ASSINATURA-OK
 ```
+
+## 🐛 Suporte — reportar erro
+
+Menu **13** do gerenciador (ou `sudo brabovps --suporte`): gera relatório **sanitizado** (sem senha, token, chave, IP nem hostname) e link pronto para abrir issue em https://github.com/allsourcesbroficial/brabovps-manager/issues — você revisa e posta com sua conta GitHub. Nenhum token fica no script e nada é enviado sozinho.

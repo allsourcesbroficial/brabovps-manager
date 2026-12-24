@@ -1,0 +1,65 @@
+name: "🐛 Reportar erro"
+description: "Erro no BraboVPS Manager (autor @VEM_BRABO). Use o menu 13 do gerenciador para gerar o relatório sanitizado."
+title: "[Erro] "
+labels: ["erro"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **Nunca cole senha, token, chave privada ou IP da sua VPS.**
+        O menu **13 Suporte** do BraboVPS gera um relatório sanitizado e o link pronto.
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do BraboVPS
+      placeholder: "ex.: 2.3.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo com erro
+      options:
+        - SSH / Contas
+        - Protocolos
+        - FastDNS
+        - BHTTP
+        - HCR
+        - Painel / Bot
+        - Firewall
+        - Instalação / Atualização
+        - Outro
+    validations:
+      required: true
+  - type: input
+    id: sistema
+    attributes:
+      label: Sistema da VPS
+      placeholder: "ex.: Ubuntu 22.04 x86_64"
+  - type: textarea
+    id: passos
+    attributes:
+      label: O que você fez (passo a passo)
+      placeholder: "1) abri o menu... 2) escolhi... 3) apareceu..."
+    validations:
+      required: true
+  - type: textarea
+    id: erro
+    attributes:
+      label: Mensagem de erro / o que aconteceu
+      placeholder: "Cole a mensagem de erro SEM senha, token, chave ou IP."
+    validations:
+      required: true
+  - type: textarea
+    id: relatorio
+    attributes:
+      label: Relatório sanitizado (menu 13)
+      description: "Cole aqui o relatório gerado pelo menu 13 Suporte."
+      render: text
+  - type: checkboxes
+    id: seguranca
+    attributes:
+      label: Segurança
+      options:
+        - label: "Confirmei que não colei senha, token, chave nem IP da minha VPS."
+          required: true
