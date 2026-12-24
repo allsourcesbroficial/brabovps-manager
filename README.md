@@ -1,4 +1,4 @@
-# ⚡ BraboVPS Manager 2.2.1
+# ⚡ BraboVPS Manager 2.2.2
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
