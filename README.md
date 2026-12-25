@@ -1,4 +1,4 @@
-# ⚡ BraboVPS Manager 2.6.1
+# ⚡ BraboVPS Manager 2.7.0
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
@@ -36,14 +36,19 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 - Todo o código do gerenciador e dos módulos do terminal está **neste
   repositório** em distribuição protegida, sob controle do autor:
   `brabovps.sh`, `modulos/bhttp-server.py`, `modulos/hcr-server.py`,
-  `modulos/instalar-fastdns.sh`, tutoriais e testes. Painel Web PRO e
+  `modulos/instalar-fastdns.sh`, `modulos/udppro-auth.py`,
+  `modulos/udppro-LICENSE.txt`, tutoriais e testes. Painel Web PRO e
   Loja SSH PRO são programas próprios do autor distribuídos só como
-  binário nas Releases (`painel-pro-v1.2.0` e `loja-ssh-v1.2.1`), com
+  binário nas Releases (`painel-pro-v1.2.1` e `loja-ssh-v1.2.2`), com
   hash conferido na lista assinada; a fonte deles fica com o autor.
 - **Nenhum instalador de terceiros** é baixado ou executado. As únicas
   dependências externas são pacotes oficiais Debian/Ubuntu instalados
-  via `apt` e o motor **dnstt** (software livre CC0/domínio público),
-  compilado na VPS a partir da fonte oficial.
+  via `apt`, o motor **dnstt** (software livre CC0/domínio público),
+  compilado na VPS a partir da fonte oficial, e o núcleo aberto do
+  **UDP PRO** (Hysteria 2, licença MIT, versão 2.14.1 fixada),
+  baixado somente da origem oficial do projeto e conferido por
+  SHA-256 fixado antes de instalar (amd64 e arm64). A autenticação,
+  os menus, o perfil e as regras do UDP PRO são do BraboVPS.
 - Atualização aponta somente para este repositório.
 
 ## Módulos (todos funcionais pelo menu)
@@ -61,6 +66,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 | FastDNS próprio | 53/UDP | SlowDNS/DNSTT → SSH, gerenciador `fastdns`, perfil exportado |
 | BHTTP próprio | 8081/TCP | servidor BHP1/BHP2 original → SSH, perfil exportado |
 | HCR próprio | 8880/TCP | servidor HCR v1 original (HTTP Custom) → SSH, TLS opcional, perfil exportado |
+| UDP PRO próprio | 36712/UDP | menu 18: túnel UDP em uma porta só, conta do dono + contas da Loja SSH PRO deste servidor com o mesmo usuário/senha, perfil exportado; grátis, como BHTTP/HCR/FastDNS |
 | Painel web local | 8899 local | status com token, acesso por túnel SSH |
 | Painel Web PRO (PAGO) | 8899 local | menu 14: painel web completo, licença Pix por instalação; desinstalar perde a licença |
 | Loja SSH PRO (PAGO) | 8901 local | menu 15: site de venda de contas SSH, licença Pix por instalação; vendas caem no LivePix do dono |
@@ -69,8 +75,36 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 | Firewall | — | UFW + Fail2ban com as regras dos módulos |
 | Diagnóstico / Backup | — | rede, portas, erros; backup **somente manual** (seguro sem segredos ou completo com chaves) |
 
-## Novidades da 2.6.1
+## Novidades da 2.7.0
 
+- **UDP PRO próprio (menu 18, grátis):** túnel UDP em **uma porta só**
+  (padrão **36712/UDP**, configurável com recusa de porta protegida e
+  de conflito; sem faixa ampla e sem redirecionamento de todas as
+  portas). Instalar, estado, exportar perfil, trocar usuário/senha do
+  dono (com tratamento da conta antiga), reiniciar, atualizar pelo
+  menu 11 e desativar com confirmação. Certificado gerado na própria
+  instalação, com código de conferência no perfil — nenhum
+  certificado ou chave vem embutido. Contas da **Loja SSH PRO deste
+  servidor** entram com o mesmo usuário e a mesma senha enquanto
+  estiverem ativas, não vencidas, não bloqueadas e dentro do limite
+  de conexões do plano; vencer ou bloquear derruba a sessão.
+  Renovação e troca de senha refletem sem duplicar conta. Destinos
+  privados, locais, de metadados e saída na porta 25 são recusados.
+  **Não é HTTP Custom UDP e não é ZIVPN** e não funciona nesses
+  modos: use aplicativo compatível aberto que aceite o link/perfil
+  exportado. O BadVPN local 127.0.0.1:7300 continua sendo outro
+  serviço, distinto. Contas criadas só no terminal/Painel, sem
+  conferência segura de senha, não entram no UDP PRO — ele usa a
+  conta de túnel do dono e as contas da loja. No multissservidor,
+  instale o UDP PRO em cada servidor onde quiser oferecer: a conta
+  vale no servidor onde ela vive, sem promessa automática por nó.
+- **Painel Web PRO 1.2.1 e Loja SSH PRO 1.2.2:** painel com seção
+  UDP PRO (estado, reiniciar, desativar e exportar perfil com
+  confirmação extra; instalar continua no menu 18) e diagnóstico
+  incluindo UDP; loja nova já nasce com UDP PRO 36712 no texto de
+  portas, área do cliente e entrega com instruções simples sem
+  mostrar a senha de novo, e loja existente sem alteração automática
+  do texto de portas do dono.
 - **Avisos automáticos no bot (só admin):** contas vencendo em 7, 3, 1 dia,
   hoje e vencidas (gerenciador, loja e sistema, com o servidor de cada
   conta quando houver), serviço instalado que caiu e quando voltou, disco
@@ -79,7 +113,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
   por marco, sem spam. Liga/desliga e limiares em `/monitor` no bot ou no
   menu 7, opção 3.
 - **Menu 11 Atualizar componentes:** tabela com gerenciador, painel simples,
-  bot, Painel Web PRO, Loja SSH PRO, FastDNS, BHTTP e HCR (estado, versão
+  bot, Painel Web PRO, Loja SSH PRO, FastDNS, BHTTP, HCR e UDP PRO (estado, versão
   atual, versão nova e aviso). Atualiza tudo ou um só, com assinatura e
   hash conferidos, sem pedir token, senha ou licença. Licença, dados,
   planos, preços e tokens são preservados, serviço desligado continua
@@ -135,15 +169,17 @@ python3 testes/teste-hcr.py
 python3 testes/teste-bot-monitor.py
 bash testes/teste-atualizacao-dominio.sh
 bash testes/teste-seguranca.sh
+python3 testes/teste-udppro.py
+bash testes/teste-udppro.sh
 ```
 
-## Segurança e privacidade (auditoria 2.6.1)
+## Segurança e privacidade (auditoria 2.7.0)
 
 Auditoria concluiu: sem spyware, telemetria oculta, minerador,
 backdoor, chave plantada, usuário fantasma nem senha padrão. Correções
 incorporadas:
 
-- **Contas de túnel (BHTTP/HCR/FastDNS)** aparecem no gerenciador
+- **Contas de túnel (BHTTP/HCR/FastDNS/UDP PRO)** aparecem no gerenciador
   (menu 2, listar, e no estado de cada módulo). Trocar o usuário
   bloqueia, apaga ou mantém a conta antiga, com confirmação. Nome
   reservado, conta de sistema e colisão com conta de outro módulo são
@@ -160,7 +196,8 @@ incorporadas:
   seguro; IP público com cache de 1 hora. Menu **17 Privacidade**
   explica o que sai da VPS, para onde e por quê (GitHub na
   atualização, Telegram se configurar, LivePix do dono e do autor da
-  licença, DNS/certificado e IP público).
+  licença, DNS/certificado, IP público e, no UDP PRO, a consulta de nomes
+  pelo resolvedor seguro 1.1.1.1:443).
 - **Rede/instalação:** sem `openssl`, o gerenciador instala o
   verificador ou aborta a atualização — nunca degrada para só hash.
   O motor dnstt é compilado de **commit fixado** da fonte oficial,
@@ -233,7 +270,7 @@ HTTPS, gate de licença também no agente root, anti-retrocesso de relógio
 e conferência de licença assinada, com até 72h sem contato com o servidor. O token LivePix fica só
 no servidor de licenças do autor. A config assinada
 `modulos/painel-pro.json` já aponta para o servidor de licenças oficial
-e para a Release `painel-pro-v1.2.0`: o menu 14 baixa o binário, confere
+e para a Release `painel-pro-v1.2.1`: o menu 14 baixa o binário, confere
 assinatura e hash, instala e ativa com Pix automático.
 
 ## 🛒 Loja SSH PRO — opção paga (menu 15)
@@ -259,5 +296,5 @@ Regras: 1 licença = 1 instalação; cada instalação ativa novamente;
 recuperação nem transferência. Licença vencida trava só a loja; as
 contas já vendidas seguem até vencer. A config assinada
 `modulos/loja-ssh.json` já aponta para o servidor de licenças oficial
-e para a Release `loja-ssh-v1.2.1`: o menu 15 baixa o binário, confere
+e para a Release `loja-ssh-v1.2.2`: o menu 15 baixa o binário, confere
 assinatura e hash, instala e ativa com Pix automático.

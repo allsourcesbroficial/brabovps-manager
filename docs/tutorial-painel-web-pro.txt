@@ -1,7 +1,7 @@
-BRABOVPS PAINEL WEB PRO 1.2.0 - TUTORIAL COMPLETO
+BRABOVPS PAINEL WEB PRO 1.2.1 - TUTORIAL COMPLETO
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
-Script companheiro: BraboVPS Manager 2.6.1
+Script companheiro: BraboVPS Manager 2.7.0
 
 Painel web para gerenciar a VPS igual ao script: contas SSH, protocolos,
 FastDNS, BHTTP, HCR, bot, firewall, diagnostico, backup, dominio e
@@ -176,7 +176,7 @@ dificil, nunca reutilize senha de outro lugar e desative o acesso
 root quando nao precisar mais dele.
 
 PARTE 9 - LOJA SSH PRO E MULTISSSERVIDOR, RESUMO
-A Loja SSH PRO 1.2.1 e o produto irmao, no menu 15 do script, com
+A Loja SSH PRO 1.2.2 e o produto irmao, no menu 15 do script, com
 tutorial proprio completo. Resumo do que importa aqui:
 Os precos das contas SSH sao definidos pelo dono da loja.
 O token LivePix das vendas e o do dono, pego no painel oficial
@@ -225,3 +225,69 @@ acoes, configuracao e programa do painel com servicos desativados
 e, se o acesso root por senha foi ativado, o ajuste dele no SSH e
 as copias de seguranca da configuracao do SSH. Para limpar esses
 restos, use o script ou o SSH depois.
+
+19) UDP PRO proprio: menu 18 (ou sudo brabovps --udppro).
+E o tunel UDP do BraboVPS, gratis como BHTTP, HCR e FastDNS.
+Ele usa uma porta UDP so. A porta padrao e 36712.
+Nao usa faixa de portas e nao redireciona todas as portas.
+
+Para instalar:
+sudo brabovps --udppro
+Escolha a opcao 1.
+Confira o host, que e o dominio ou o IPv4 da sua VPS.
+Confira a porta. Se nao souber, mantenha 36712.
+Confira o limite da conta do dono ao mesmo tempo.
+O instalador baixa o nucleo oficial, confere o SHA-256 fixado e
+recusa o arquivo se o hash nao bater. Nada e instalado com
+curl colado direto no shell.
+Libere a porta escolhida em UDP no firewall do provedor da VPS.
+Se o UFW ja estiver ativo na VPS, o menu libera a porta nele.
+Se o UFW estiver desligado, ele nao e ligado por voce.
+
+Depois de instalar, o perfil e exportado em uma pasta em /root
+com nome brabovps-udppro-perfis e a data.
+O perfil tem servidor, porta, usuario do dono, senha do dono,
+nome do servidor e o codigo do certificado.
+Esse perfil contem a senha do dono. Nao poste em grupo publico.
+Para cliente da loja, passe somente o usuario e a senha da conta
+dele, com servidor, porta e codigo do certificado.
+
+Como o dono usa:
+Importe o link pronto do perfil em aplicativo compativel aberto,
+ou preencha servidor, porta, usuario, senha, nome do servidor e
+codigo do certificado nos campos do aplicativo.
+Ative a opcao de certificado proprio com conferencia do codigo,
+quando o aplicativo pedir assim.
+Conecte e teste.
+
+Como o cliente da Loja SSH PRO usa:
+Se o dono ativou o UDP PRO neste servidor, a conta da loja entra
+com o mesmo usuario e a mesma senha da conta.
+Vale enquanto a conta estiver ativa, nao vencida, nao bloqueada
+e dentro do limite de conexoes do plano.
+Vencer ou bloquear derruba a sessao.
+Renovar ou trocar a senha reflete sem duplicar a conta.
+A senha nao aparece de novo na area do cliente.
+Contas criadas so no terminal ou no Painel, sem conferencia
+segura de senha, nao entram no UDP PRO.
+No multissservidor, instale o UDP PRO em cada servidor onde
+quiser oferecer. A conta vale no servidor onde ela vive.
+
+Avisos honestos:
+Nao e HTTP Custom UDP e nao e ZIVPN.
+Nao funciona nesses modos.
+O BadVPN local 127.0.0.1:7300 continua sendo outro servico,
+distinto deste.
+Destinos privados, locais, de metadados e saida na porta 25
+sao recusados por protecao.
+O certificado e gerado na sua instalacao. Se ele trocar, o
+codigo muda e o perfil precisa ser exportado e importado de novo.
+
+No menu 18 voce tambem ve o estado, exporta o perfil de novo,
+troca o usuario e a senha do dono tratando a conta antiga,
+reinicia, atualiza e desativa digitando DESATIVAR.
+Atualizar tambem entra no menu 11, com conferencia e volta
+automatica se a saude falhar.
+No Painel Web PRO, a secao UDP PRO mostra estado e permite
+reiniciar, desativar e exportar o perfil com confirmacao extra.
+Instalar continua sendo pelo menu 18.

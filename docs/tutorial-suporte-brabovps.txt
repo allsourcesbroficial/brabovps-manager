@@ -82,3 +82,9 @@ Repositório oficial: https://github.com/allsourcesbroficial/brabovps-manager
 O relatorio tambem mascara usuarios e e-mails, e e gerado em
 arquivo temporario seguro. Privacidade completa: menu 17 do
 gerenciador, o que sai da VPS, para onde e por que.
+
+UDP PRO (menu 18): ao reportar erro, informe a porta UDP escolhida,
+se ela foi liberada no provedor, o estado do menu 18 opcao 2 e se o
+cliente e a conta do dono ou uma conta da loja deste servidor.
+Nunca cole o perfil, a senha nem o codigo completo com senha no
+relatorio publico. O relatorio do menu 13 ja sai sanitizado.
