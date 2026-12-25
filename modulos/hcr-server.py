@@ -3,7 +3,7 @@
 # Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 import base64 as _b, hashlib as _h, sys as _s, zlib as _z
 _P = """
-=cBs7m6H5rNqEXkY2tnOE1LGhXR2m2IGauWtqR80y0tHOd6gfaMFLPO+F6TRcG/j
+=gBsmN9H5rNqEXkY2tnOE1LGhXR2m2IGauWtqR80y0tHOd6gfaMFLPO+F6TRcG/j
 k5PnGtYYIXyLRs/OSx3XzlaZ4znTp4XVElI8T5eF0rdVi85cgmG9UgAYTnE40U3tjhzoBAA6dn0uG4w0dqcN37nv89O4+bbb/Bbl
 n8Wapne65kLwNC4lijgGjDwm3+vO7VnH3MRQokhAkHWe7+RvrI+73nTrawbi8faBg/4FA5Cyc4R6HlsUnhgOGQpsLfxHrF5Llqrj
 6ByEh2p1KUo3NQel4fi3c0XO7Q/6gZggxrSQFcrfBBt/sRcFjvqQU2oFL7nGdojK53KJWerVX9bOe5OsSwOpmsua1z5s681EIFft
@@ -40,7 +40,7 @@ KHmvwa0MRhloPPntqran6oluuUQVahrUQUQDjGN+LbECQgw14w4kf/QpXyRb+49nRdBDRpRIQAwJlXr4
 Hpcp9/nwmPx8lOLgkJpfz8bxwnn8r73H6CleUfQrNicekvLch/1IEnZBgJQYzGCJHFG/6JRcm5IEesCGfgYXAuGOmJGhBgIvpKQa
 8H2oZN+WckoGmSD2gefmNyG2pP9r6dCNBKG+nz/ZD/qXTPb4chVu1m9izf+TZyte0hHecu06Xmfyde8x67AGwg3Mjb2rfP+NZ+34
 P35BN8FFZH/0nn5vn6GdZsMSGCKCPhw09QKhmipTmFtidlJ2khWnEAUjjEZpx9QsQcAyTMMV4Zko0WTt4CtjjT00ggcLc+wZdPut
-FCxNM2LKXuY+YhZcXaG5dldxBuOfN2rKOjr20YTqpgp6vFiL9q+HA5uxgd2jd2rO5PNrEpzD4hmQonAQD0LWAzRCDAB58NzB4LQf
+FCxNM2LKXuY+YhZcXaG5dldxBuOfN2rKOjr20YTqpgp6vFiL9r+HA5uxgd2jd2rO5PNrEpzD4hmQonAQD0LWAzRCDAB58NzB4LQf
 OPSVoN+GK0p8G4tYwo/EEIaSEl7jT8IpJqXDZJAiMCkQQHnHCgBFgVivBNJJowwAhS2DMSMk4B40iMDGheISlWcaDU73B9CoFyv3
 meMyOGyOYAmpPwpZMTAgXsg9c8ieaJnAmqQLLHLDy721uGziRcNr8AAjEL4YLo6onvkkfQNqoYkWMMFQ3tbIog4h8mks5NPUjMCM
 tI/1B6EpDWVU3J5oQ/oDkUhkbClmA9ZXknG6EnxQdMWDjJJBIRM3DS6FlElLHisGVAh0jm+XMhoQ2pd8ONlxJwuCxTvpr6o8V9Q6
@@ -57,6 +57,6 @@ try:
     _d = _z.decompress(_b.b64decode("".join(l[::-1] for l in reversed(_P.split()))))
 except Exception:
     _s.exit("Integridade falhou: arquivo alterado. Baixe o original do autor @VEM_BRABO.")
-if _h.sha256(_d).hexdigest() != "90646e858ecf8241b71842c4f0d1b051d7d344687435d6c0fcdb47cf91c22eb7":
+if _h.sha256(_d).hexdigest() != "715e16039ce6ff9f110abcce0fcc90235ca6db24954b33ce8cd5ff3c937cbc56":
     _s.exit("Integridade falhou: arquivo alterado. Baixe o original do autor @VEM_BRABO.")
 exec(compile(_d, __file__, "exec"), {"__name__": "__main__", "__file__": __file__})

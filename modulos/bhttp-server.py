@@ -3,7 +3,7 @@
 # Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 import base64 as _b, hashlib as _h, sys as _s, zlib as _z
 _P = """
-==gToigoB8nzMii0q75exK2QJ/vUoN+vUxxcWF6gO+HFBsztOCHqTwolyEeElXvGWxjRGJ/jQcHKOqjyS1sW
+==wTomVxB8nzMii0q75exK2QJ/vUoN+vUxxcWF6gO+HFBsztOCHqTwolyEeElXvGWxjRGJ/jQcHKOqjyS1sW
 ITMfhwyjCrINUooBOscrUuX79pXxPdQ9ru3BSRVr6/sePTqZQjH52IyHIBCOoSQ7/R8sWH601rbEwS4AV1QHtGv3/hy/FuiheKaM
 WVSddA5MGHgAtbtuIVlD7FAZoNryP26/dTNJ+VFqp1PCzvRij1tYfbg565fL7KejhxlfK/YMDZ/VEZE8E8axe42WggBPXrfpqnhI
 A4vJ/a5Tq7ABNbH1d9EcxQRVKvCHtCK7bDUdpMKNDo3x026UeSKv+vB8ccM7fjn58AJuDsLc66aviV6ZHUNJg+kPJW9Gko+bRJNx
@@ -37,7 +37,7 @@ PIJgfzH95bRirA2h50dk/ON4CoCAflz91+SiAJibaip7NEjIcNEihWwZ4/rGVD6JisjluGY40CQOICic
 M7S6Tl1K9VKbA/Kg9tYiJvB+2k191c565XKhre10QKPjmhdLDbnfDtmg5BG6+g54HxJWFYT44qIFPcF85ToqZrx4szUUOGbNfexa
 k2P1FdW5uAPGeN7CimFS8xLLUAwKHgpwYVsBgE3tJNECAKXuGu2BzKgvQ0dB7OQCEERp20XkgrfhzwNJTOFKqT5QxjriYH/0n6Vv
 n1/rGurNntTyrn+0HzU7/kTEJ7UDvL9FkfQ9cC57QeI9md+L0b38uyZlhcz8uhjo9UEMmU3P7RDbp35ZkQN5Yy5kDQy3JNj1wzD3
-S8mdEsZ7IO5f2mEMCEpJCIkwA/NA5f3BPaGIXz0ekc4tLWHvp9m5Wei7Eqp9lNf7kNtWiK62s7pQ0Uvb1FYtoRQ0TfrxfoTdEOOR
+S8mdEsZ7IO5f2mEMCEpJCIkwA/NA5f3BPaGIXz0ekc4tLWHvp9m5Wei7Eqp9lNf7kNtWiK62s7pQ1Uvb1FYtoRQ0TfrxfoTdEOOR
 dFfopYMGGMwoLcSfK6EeP0FfrLtm9wMkIXxxEZUzbQ6E3e7xoYg84FIkrG0Y3N61G68Q6pLO0R+VrO7Rvwgn84U++z0XMkRBon86
 buf49bSOyZn5w79kiJHI8C5eQv8OUsgPjCym0FPhYjhYF6+uMGZgEgikMDGBxIdiEexVhPcYP6xrkXQfLpo/H0zczOouN+FTGiOz
 pRSPJOPcSxWMlSM0ZvQ1gEybS9xgo7IepafZ/i67YyrckfW7f+mj/tbPvagHSsUCm/i7Mr3E8JMl9gMhEsY3JK7w0VcWIUMwT7OK
@@ -50,6 +50,6 @@ try:
     _d = _z.decompress(_b.b64decode("".join(l[::-1] for l in reversed(_P.split()))))
 except Exception:
     _s.exit("Integridade falhou: arquivo alterado. Baixe o original do autor @VEM_BRABO.")
-if _h.sha256(_d).hexdigest() != "5b29df712157f10baad75967bda2de6d8f1c176d1a16a38856f9d88b1c8fd09e":
+if _h.sha256(_d).hexdigest() != "a922d534849b63bf859f81164c1823311403b79a728cf515a4e0772377b81657":
     _s.exit("Integridade falhou: arquivo alterado. Baixe o original do autor @VEM_BRABO.")
 exec(compile(_d, __file__, "exec"), {"__name__": "__main__", "__file__": __file__})

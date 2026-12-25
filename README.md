@@ -1,4 +1,4 @@
-# ⚡ BraboVPS Manager 2.6.0
+# ⚡ BraboVPS Manager 2.6.1
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
@@ -38,7 +38,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
   `brabovps.sh`, `modulos/bhttp-server.py`, `modulos/hcr-server.py`,
   `modulos/instalar-fastdns.sh`, tutoriais e testes. Painel Web PRO e
   Loja SSH PRO são programas próprios do autor distribuídos só como
-  binário nas Releases (`painel-pro-v1.2.0` e `loja-ssh-v1.2.0`), com
+  binário nas Releases (`painel-pro-v1.2.0` e `loja-ssh-v1.2.1`), com
   hash conferido na lista assinada; a fonte deles fica com o autor.
 - **Nenhum instalador de terceiros** é baixado ou executado. As únicas
   dependências externas são pacotes oficiais Debian/Ubuntu instalados
@@ -69,7 +69,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 | Firewall | — | UFW + Fail2ban com as regras dos módulos |
 | Diagnóstico / Backup | — | rede, portas, erros; backup **somente manual** (seguro sem segredos ou completo com chaves) |
 
-## Novidades da 2.6.0
+## Novidades da 2.6.1
 
 - **Avisos automáticos no bot (só admin):** contas vencendo em 7, 3, 1 dia,
   hoje e vencidas (gerenciador, loja e sistema, com o servidor de cada
@@ -92,7 +92,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 - **Acesso Root no bot** continua consultivo e seguro: estado real do SSH,
   sem pedir nem mostrar senha. Ativar, desativar e trocar a senha é pelo
   menu 16 ou pelo Painel Web PRO. Ações do bot ficam registradas localmente.
-- **Painel Web PRO e Loja SSH PRO 1.2.0 (as 12 melhorias):** teste
+- **Painel Web PRO 1.2.0 e Loja SSH PRO 1.2.1 (as 12 melhorias + correção de nome):** teste
   grátis e cupons na loja, área do cliente, avisos de vencimento com
   mensagem pronta para envio manual, segurança do painel (duas etapas,
   códigos de recuperação de uso único, sessões revogáveis, bloqueio
@@ -137,7 +137,7 @@ bash testes/teste-atualizacao-dominio.sh
 bash testes/teste-seguranca.sh
 ```
 
-## Segurança e privacidade (auditoria 2.6.0)
+## Segurança e privacidade (auditoria 2.6.1)
 
 Auditoria concluiu: sem spyware, telemetria oculta, minerador,
 backdoor, chave plantada, usuário fantasma nem senha padrão. Correções
@@ -230,7 +230,7 @@ Regras: 1 licença = 1 instalação; cada instalação ativa novamente;
 recuperação nem transferência. Anti-crack: chave pública oficial fixada
 no binário (trocar no config não libera), servidor de licenças só via
 HTTPS, gate de licença também no agente root, anti-retrocesso de relógio
-e heartbeat assinado com graça offline de 72h. O token LivePix fica só
+e conferência de licença assinada, com até 72h sem contato com o servidor. O token LivePix fica só
 no servidor de licenças do autor. A config assinada
 `modulos/painel-pro.json` já aponta para o servidor de licenças oficial
 e para a Release `painel-pro-v1.2.0`: o menu 14 baixa o binário, confere
@@ -259,5 +259,5 @@ Regras: 1 licença = 1 instalação; cada instalação ativa novamente;
 recuperação nem transferência. Licença vencida trava só a loja; as
 contas já vendidas seguem até vencer. A config assinada
 `modulos/loja-ssh.json` já aponta para o servidor de licenças oficial
-e para a Release `loja-ssh-v1.2.0`: o menu 15 baixa o binário, confere
+e para a Release `loja-ssh-v1.2.1`: o menu 15 baixa o binário, confere
 assinatura e hash, instala e ativa com Pix automático.

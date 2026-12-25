@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Teste simulado BraboVPS 2.6.0: atualizacao com volta automatica,
+# Teste simulado BraboVPS 2.6.1: atualizacao com volta automatica,
 # servico desligado continua desligado, backup SOMENTE manual e
 # assistente de dominio/HTTPS com comandos falsos (nada real e tocado).
 # Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
@@ -76,7 +76,7 @@ RESPOSTAS="$TMP/respostas"; : >"$RESPOSTAS"
 pergunta(){ local v; v=$(head -1 "$RESPOSTAS"); sed -i '1d' "$RESPOSTAS"; printf '%s' "$v"; }
 
 # --- semver ---
-confere "semver maior" 'semver_maior 2.6.0 2.5.2 && ! semver_maior 2.5.2 2.6.0 && ! semver_maior 1.2.0 1.2.0'
+confere "semver maior" 'semver_maior 2.6.1 2.5.2 && ! semver_maior 2.5.2 2.6.1 && ! semver_maior 1.2.0 1.2.0'
 
 # --- atualizacao: sucesso, servico desligado continua desligado ---
 echo versao-antiga >"$TMP/componente"; echo versao-nova >"$TMP/novo"
@@ -148,7 +148,7 @@ dominio_remover loja "Loja SSH PRO" >/dev/null
 confere "remove so o proprio" '[ ! -f "$TMP/nginx-available/brabovps-loja" ] && [ -f "$TMP/nginx-available/site-existente" ]'
 
 # --- tabela de componentes (sem rede: cache fresco) ---
-printf 'ALERTA_SCRIPT=\nALERTA_PAINEL=\nALERTA_LOJA=\nALERTA_BOT=\nREMOTA_SCRIPT=2.6.0\nREMOTA_PAINEL=1.2.0\nREMOTA_LOJA=1.2.0\n' >"$CACHE_UPDATE"
+printf 'ALERTA_SCRIPT=\nALERTA_PAINEL=\nALERTA_LOJA=\nALERTA_BOT=\nREMOTA_SCRIPT=2.6.1\nREMOTA_PAINEL=1.2.0\nREMOTA_LOJA=1.2.0\n' >"$CACHE_UPDATE"
 tabela=$(tabela_componentes)
 confere "tabela lista 8 componentes" \
   'printf "%s" "$tabela" | grep -q "Gerenciador" && printf "%s" "$tabela" | grep -q "Loja SSH PRO" && printf "%s" "$tabela" | grep -q "HCR"'

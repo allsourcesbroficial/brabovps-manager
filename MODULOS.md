@@ -1,4 +1,4 @@
-# Mapa de módulos — BraboVPS Manager 2.6.0
+# Mapa de módulos — BraboVPS Manager 2.6.1
 Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
 Regra do projeto: só entra código próprio ou código cuja licença permite
@@ -13,12 +13,12 @@ executado: é substituído por implementação própria.
 | OpenVPN | pacote apt + PKI easy-rsa + cliente .ovpn próprios | completo |
 | BadVPN UDPGW | pacote apt oficial + serviço próprio | completo onde a distro oferece |
 | FastDNS (SlowDNS) | módulo próprio + motor dnstt CC0 compilado da fonte oficial | completo (DNS manual) |
-| BHTTP (BHP1/BHP2) | servidor próprio em Python stdlib, testado local | completo |
-| HCR (HTTP Custom Relay) | servidor próprio em Python stdlib (plain/TLS), testado local | completo; prova final no app real |
-| Painel simples / Bot Telegram | próprios (Python stdlib) | completo; bot com avisos automáticos proativos só para o admin (vencimentos, serviços, disco, memória, carga, certificado, licença, atualização), com cooldown e recuperação |
+| BHTTP (BHP1/BHP2) | servidor próprio, testado local | completo |
+| HCR (HTTP Custom Relay) | servidor próprio (com ou sem proteção TLS), testado local | completo; prova final no app real |
+| Painel simples / Bot Telegram | próprios | completo; bot com avisos automáticos proativos só para o admin (vencimentos, serviços, disco, memória, carga, certificado, licença, atualização), com cooldown e recuperação |
 | Painel Web PRO 1.2.0 (PAGO, menu 14) | programa próprio (Release `painel-pro-v1.2.0`, hash assinado, fonte com o autor) + licença Pix por instalação | completo; segurança com duas etapas/sessões/registro, backup somente manual, domínio/HTTPS, Acesso Root |
 | Acesso Root (menu 16) | próprio, no script + Painel Web PRO + bot Telegram | completo; backup datado, drop-in sshd_config.d, sshd -t e reversão automática |
-| Loja SSH PRO 1.2.0 (PAGO, menu 15) | programa próprio (Release `loja-ssh-v1.2.0`, hash assinado, fonte com o autor) + licença Pix por instalação; vendas SSH no LivePix do dono | completo; teste grátis, cupons, área do cliente, personalização/preços do dono (nasce sem plano/preço pronto), relatórios, backup somente manual, multissservidor central+nós com licença própria por servidor |
+| Loja SSH PRO 1.2.1 (PAGO, menu 15) | programa próprio (Release `loja-ssh-v1.2.1`, hash assinado, fonte com o autor) + licença Pix por instalação; vendas SSH no LivePix do dono | completo; teste grátis, cupons, área do cliente, personalização/preços do dono (nasce sem plano/preço pronto), relatórios, backup somente manual, multissservidor central+nós com licença própria por servidor |
 | Firewall / Diagnóstico | próprios (UFW/Fail2ban) | completo |
 | Atualizar componentes (menu 11) | próprio, assinatura + hash | completo; tabela de 8 componentes, tudo ou um, volta automática se a conferência falhar, serviço desligado continua desligado, sem pedir token |
 | Domínio e HTTPS (menus 14/15) | próprio (Nginx + certificado gratuito via webroot) | completo; arquivo próprio por produto, sem alterar sites existentes, volta automática |

@@ -1,7 +1,7 @@
 BRABOVPS PAINEL WEB PRO 1.2.0 - TUTORIAL COMPLETO
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
-Script companheiro: BraboVPS Manager 2.6.0
+Script companheiro: BraboVPS Manager 2.6.1
 
 Painel web para gerenciar a VPS igual ao script: contas SSH, protocolos,
 FastDNS, BHTTP, HCR, bot, firewall, diagnostico, backup, dominio e
@@ -176,7 +176,7 @@ dificil, nunca reutilize senha de outro lugar e desative o acesso
 root quando nao precisar mais dele.
 
 PARTE 9 - LOJA SSH PRO E MULTISSSERVIDOR, RESUMO
-A Loja SSH PRO 1.2.0 e o produto irmao, no menu 15 do script, com
+A Loja SSH PRO 1.2.1 e o produto irmao, no menu 15 do script, com
 tutorial proprio completo. Resumo do que importa aqui:
 Os precos das contas SSH sao definidos pelo dono da loja.
 O token LivePix das vendas e o do dono, pego no painel oficial

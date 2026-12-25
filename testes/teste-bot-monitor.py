@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Teste do bot BraboVPS 2.6.0 sem token e sem Telegram de verdade.
+# Teste do bot BraboVPS 2.6.1 sem token e sem Telegram de verdade.
 # Extrai o bot embutido no brabovps.sh e exercita as funcoes puras:
 # marcos de vencimento, cooldown, contas sem segredos, MarkdownV2,
 # config do SSH (arquivo separado) e validade da licenca.
@@ -59,8 +59,8 @@ def confere(nome, condicao):
     if not condicao:
         falhas.append(nome)
 
-confere("semver maior", ns["semver_maior"]("2.6.0", "2.5.2")
-        and not ns["semver_maior"]("2.5.2", "2.6.0")
+confere("semver maior", ns["semver_maior"]("2.6.1", "2.5.2")
+        and not ns["semver_maior"]("2.5.2", "2.6.1")
         and not ns["semver_maior"]("1.2.0", "1.2.0"))
 confere("marcos 7/3/1/0/vencido",
         [ns["marco_vencimento"](d) for d in (7, 3, 1, 0, -1, 5)]
