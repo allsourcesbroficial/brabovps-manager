@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Teste visual BraboVPS 2.7.2: moldura simetrica centralizada,
+# Teste visual BraboVPS 2.7.3: moldura simetrica centralizada,
 # informacoes no topo, temas persistentes, animacao leve e
 # progresso animado ao ativar/desativar/atualizar/instalar.
 set -u
@@ -11,9 +11,9 @@ export BRABOVPS_BASE="$TMP/base"; mkdir -p "$BRABOVPS_BASE"
 
 for colunas in 44 80 120; do
   saida=$(BRABOVPS_COLUNAS=$colunas bash brabovps.sh --simular --sem-cor)
-  printf '%s' "$saida" | grep -q '19  Tema e cores'; confere "menu 19 tema em $colunas" $?
+  printf '%s' "$saida" | grep -q '19 Tema e cores'; confere "menu 19 tema em $colunas" $?
   printf '%s' "$saida" | grep -q 'Versão'; confere "info topo versao $colunas" $?
-  printf '%s' "$saida" | grep -q 'IP público'; confere "info topo IP $colunas" $?
+  printf '%s' "$saida" | grep -q 'IP '; confere "info topo IP $colunas" $?
   COLUNAS_TESTE=$colunas SAIDA_TESTE="$saida" python3 - <<'PY'
 import os,sys
 lim=int(os.environ['COLUNAS_TESTE']); linhas=os.environ['SAIDA_TESTE'].splitlines()
@@ -45,7 +45,7 @@ BRABOVPS_SOURCING=1 bash -c 'source ./brabovps.sh --sem-cor; tema_salvar roxo; a
 grep -q '^TEMA=roxo$' "$BRABOVPS_BASE/tema.env"; confere "tema salvo" $?
 grep -q '^ANIMACAO=desligada$' "$BRABOVPS_BASE/tema.env"; confere "animacao salva" $?
 saida=$(BRABOVPS_COLUNAS=80 bash brabovps.sh --simular --sem-cor)
-printf '%s' "$saida" | grep -q 'Roxo e rosa'; confere "tema persiste na reabertura" $?
+printf '%s' "$saida" | grep -q 'Tema Roxo'; confere "tema persiste na reabertura" $?
 for tema in brabo menta roxo azul laranja branco; do
   BRABOVPS_TEMA=$tema BRABOVPS_SOURCING=1 bash -c 'source ./brabovps.sh --sem-cor; tema_valido "$TEMA" && [ -n "$(tema_nome)" ]'
   confere "tema $tema valido" $?

@@ -1,4 +1,4 @@
-⚡ BRABOVPS MANAGER 2.7.2 — INSTALADOR + GERENCIADOR
+⚡ BRABOVPS MANAGER 2.7.3 — INSTALADOR + GERENCIADOR
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
 
@@ -244,7 +244,7 @@ reiniciar, desativar e exportar o perfil com confirmacao extra.
 Instalar continua sendo pelo menu 18.
 
 
-NOVIDADES VISUAIS 2.7.2
+NOVIDADES VISUAIS 2.7.3
 - Moldura centralizada ao redor de tudo, com as informacoes da VPS
   no topo antes das opcoes.
 - Menu 19 Tema e cores: troca as cores do script e fica salvo.

@@ -1,4 +1,4 @@
-# ⚡ BraboVPS Manager 2.7.2
+# ⚡ BraboVPS Manager 2.7.3
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
@@ -78,6 +78,15 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 | Bot Telegram | — | botões, emojis e MarkdownV2, só o admin: `/start`, `/status`, `/usuarios`, `/atualizacao`, `/monitor` (avisos automáticos), `/root` seguro, `/ajuda` |
 | Firewall | — | UFW + Fail2ban com as regras dos módulos |
 | Diagnóstico / Backup | — | rede, portas, erros; backup **somente manual** (seguro sem segredos ou completo com chaves) |
+
+## Novidades da 2.7.3 (correção urgente)
+
+- **Corrigida a opção inválida ao digitar números:** a borda da
+  moldura não entra mais na resposta do menu. Opções 0–19 e
+  submenus voltam a aceitar o número digitado, com ou sem espaços.
+- **Topo em duas fileiras lado a lado** e **menu em colunas**
+  (três no computador, duas no celular), textos mais curtos.
+- **Moldura fechada embaixo**, inclusive abaixo do prompt.
 
 ## Novidades da 2.7.2
 
@@ -218,7 +227,7 @@ python3 testes/teste-udppro.py
 bash testes/teste-udppro.sh
 ```
 
-## Segurança e privacidade (auditoria 2.7.1, mantida na 2.7.2)
+## Segurança e privacidade (auditoria 2.7.1, mantida na 2.7.3)
 
 Auditoria concluiu: sem spyware, telemetria oculta, minerador,
 backdoor, chave plantada, usuário fantasma nem senha padrão. Correções
