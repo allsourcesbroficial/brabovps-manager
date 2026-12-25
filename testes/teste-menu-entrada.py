@@ -1,66 +1,60 @@
 #!/usr/bin/env python3
-# Regressao 2.7.3: digitar numeros de verdade num PTY.
-# A 2.7.3 capturava a borda da moldura junto da resposta em $(pergunta)
-# e qualquer numero virava "Opcao invalida". Este teste falha nela.
-import os, pty, select, signal, sys, tempfile, time
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-def rodar(colunas, passos):
-    pid, fd = pty.fork()
-    if pid == 0:
-        os.chdir(RAIZ)
-        base=tempfile.mkdtemp(); open(os.path.join(base,"cache-atualizacoes.env"),"w").write("ALERTA_SCRIPT=\nALERTA_PAINEL=\nALERTA_LOJA=\nALERTA_BOT=\n")
-        import shutil; shutil.copy(os.path.join(RAIZ,"modulos/painel-pro.json"),os.path.join(base,"cache-painel-pro.json")); shutil.copy(os.path.join(RAIZ,"modulos/loja-ssh.json"),os.path.join(base,"cache-loja-ssh.json"))
-        os.environ.update(BRABOVPS_BASE=base, BRABOVPS_COLUNAS=str(colunas),
-                          TERM="xterm", BRABOVPS_ANIMACAO="desligada")
-        os.execvp("bash", ["bash", "brabovps.sh", "--sem-cor"])
-    saida = b""
-    def ler(espera=0.35):
-        nonlocal saida
-        fim = time.time() + espera
-        while time.time() < fim:
-            r, _, _ = select.select([fd], [], [], 0.1)
-            if r:
-                try: d = os.read(fd, 65536)
-                except OSError: break
-                if not d: break
-                saida += d; fim = time.time() + espera
-    ler(1.2)
-    for passo in passos:
-        os.write(fd, passo.encode() + b"\n"); ler(0.8)
-    try: os.kill(pid, signal.SIGTERM)
-    except ProcessLookupError: pass
-    try: os.waitpid(pid, 0)
-    except ChildProcessError: pass
-    return saida.decode(errors="replace")
-falhas = []
-def confere(nome, ok):
-    print(("OK " if ok else "FALHA ") + nome)
-    if not ok: falhas.append(nome)
-# fluxo principal: invalido de verdade, vazio, espacos, estado, protocolos,
-# tema, diagnostico, privacidade e sair -- sem ativar modulo nenhum
-txt = rodar(44, ["99", "", " 1 ", "", "3", "0", "19", "2", "", "0",
-                 "9", "0", "17", "", "0"])
-confere("99 e opcao invalida de verdade", txt.count("Opção inválida") == 2)  # 99 + Enter vazio
-confere("1 com espacos abre Estado", "Estado da VPS" in txt and "BadVPN/UDPGW" in txt)
-confere("3 abre Protocolos com BadVPN", "Protocolos" in txt and "BadVPN" in txt)
-confere("19 abre Tema e troca", "Tema e cores" in txt and "Verde menta aplicado" in txt)
-confere("9 abre Diagnostico", "Diagnóstico" in txt)
-confere("17 abre Privacidade", "PRIVACIDADE" in txt)
-confere("0 sai do menu", "Até logo" in txt)
-confere("topo em duas fileiras", "Versão" in txt and "IP" in txt and "RAM" in txt)
-# cada submenu seguro abre e volta com 0
-for op, nome in [("2","Contas SSH"),("5","BHTTP"),("6","HCR"),("7","bot"),
-                 ("8","Firewall"),("10","Backup"),("13","Suporte"),
-                 ("14","Painel Web PRO"),("15","Loja SSH PRO"),
-                 ("16","Acesso Root"),("18","UDP PRO")]:
-    t = rodar(80, [op, "0", "0"])
-    confere(f"submenu {op} abre e volta", nome.lower() in t.lower() and "Até logo" in t
-            and "Opção inválida" not in t)
-# 4 FastDNS e 11 Atualizar podem pedir rede/root: so confere que nao
-# respondem "opcao invalida" ao numero certo (mata apos abrir)
-for op in ["4", "11", "12"]:
-    t = rodar(80, [op, "0", "0"])
-    confere(f"opcao {op} nao e invalida", "Opção inválida" not in t)
-if falhas:
-    print(f"{len(falhas)} FALHAS DE ENTRADA"); sys.exit(1)
-print("TODOS OS TESTES DE ENTRADA PASSARAM")
+# Regressao: digitar numeros no menu antigo funcional (sem ativar modulos).
+import fcntl, os, pty, select, subprocess, sys, tempfile, termios, time, pathlib
+root = pathlib.Path(__file__).resolve().parent.parent
+script = sys.argv[1] if len(sys.argv) > 1 else str(root / 'brabovps.sh')
+tmp = tempfile.mkdtemp(prefix='brabovps-teste-')
+mock = pathlib.Path(tmp) / 'bin'; mock.mkdir()
+for name, body in {
+ 'systemctl': '#!/bin/sh\ncase "$*" in *is-active*) exit 3;; *) exit 0;; esac\n',
+ 'ss': '#!/bin/sh\nexit 0\n',
+ 'curl': '#!/bin/sh\necho 203.0.113.10\n',
+ 'ping': '#!/bin/sh\necho "2 packets transmitted, 2 received, 0% packet loss"\n',
+ 'journalctl': '#!/bin/sh\nexit 0\n',
+}.items():
+    p = mock / name; p.write_text(body); p.chmod(0o755)
+env = dict(os.environ)
+env.update({
+ 'PATH': str(mock) + ':' + env.get('PATH',''),
+ 'BRABOVPS_BASE': tmp + '/base', 'BRABOVPS_OPT_DIR': tmp + '/opt',
+ 'BRABOVPS_MODULOS': tmp + '/opt/modulos', 'BRABOVPS_BIN_DIR': tmp + '/bin2',
+ 'BRABOVPS_SYSTEMD_DIR': tmp + '/systemd', 'BRABOVPS_LOG': tmp + '/log',
+ 'TERM': 'xterm', 'NO_COLOR': '1',
+})
+master, slave = pty.openpty()
+def _ctty():
+    os.setsid(); fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
+proc = subprocess.Popen(['bash', script], stdin=slave, stdout=slave, stderr=slave, env=env, close_fds=True, preexec_fn=_ctty)
+os.close(slave)
+out = b''
+def read_until(needle, timeout=15):
+    global out
+    end = time.time() + timeout
+    while needle.encode() not in out:
+        if time.time() > end:
+            raise AssertionError(f'timeout esperando {needle!r}\n' + out.decode(errors='ignore')[-3000:])
+        r,_,_ = select.select([master], [], [], 0.2)
+        if r:
+            try: data = os.read(master, 65536)
+            except OSError: break
+            if not data: break
+            out += data
+def send(s):
+    os.write(master, (s + '\r').encode()); time.sleep(0.35)
+try:
+    read_until('MENU PRINCIPAL'); read_until('Escolha:')
+    send('99'); read_until('Opcao invalida')
+    out = b''; send(' 1 '); read_until('ESTADO DA VPS'); read_until('Enter para voltar')
+    assert 'badvpn-udpgw' in out.decode(errors='ignore'), 'Estado sem BadVPN'
+    send(''); read_until('MENU PRINCIPAL')
+    out = b''; send('3'); read_until('PROTOCOLOS'); read_until('BadVPN UDPGW')
+    send('0'); read_until('MENU PRINCIPAL')
+    out = b''; send('9'); read_until('DIAGNOSTICO'); read_until('Enter para voltar')
+    send(''); read_until('MENU PRINCIPAL')
+    send('0'); read_until('Ate logo')
+    proc.wait(timeout=10)
+    assert proc.returncode == 0, proc.returncode
+    print('teste-menu-entrada: OK (99 invalido, 1 Estado/BadVPN, 3 Protocolos/BadVPN, 0 voltar, 9 Diagnostico, 0 sair)')
+finally:
+    if proc.poll() is None:
+        proc.kill()

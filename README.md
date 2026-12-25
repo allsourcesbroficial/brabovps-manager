@@ -1,4 +1,5 @@
-# ⚡ BraboVPS Manager 2.7.3
+# ⚡ BraboVPS Manager 2.7.4
+> **2.7.4:** restaura exatamente o tema/visual antigo funcional (anterior a 2.7.1), sem moldura nova, sem temas de cores novos e sem animacao interferindo na digitacao. Funcoes e menus 0-18 preservados.
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
@@ -21,12 +22,8 @@ base64 -d /tmp/ASSINATURA.txt > /tmp/assinatura.bin
 openssl pkeyutl -verify -pubin -inkey /tmp/CHAVE-PUBLICA.pem -rawin -in /tmp/SHA256SUMS.txt -sigfile /tmp/assinatura.bin && echo ASSINATURA-OK
 grep " brabovps.sh$" /tmp/SHA256SUMS.txt | sed "s| brabovps.sh| /tmp/brabovps.sh|" | sha256sum -c -
 sudo bash /tmp/brabovps.sh --instalar
+sudo brabovps
 ```
-
-Ao concluir, a instalação interativa **abre o menu principal
-sozinha**, com todas as opções. Para automação, use
-`sudo bash /tmp/brabovps.sh --instalar-sem-abrir` e abra depois
-com `sudo brabovps`.
 
 Se a assinatura ou o hash não conferirem, não instale: baixe de novo
 do repositório oficial. Sem `openssl` na VPS, instale antes com
@@ -79,57 +76,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 | Firewall | — | UFW + Fail2ban com as regras dos módulos |
 | Diagnóstico / Backup | — | rede, portas, erros; backup **somente manual** (seguro sem segredos ou completo com chaves) |
 
-## Novidades da 2.7.3 (correção urgente)
-
-- **Corrigida a opção inválida ao digitar números:** a borda da
-  moldura não entra mais na resposta do menu. Opções 0–19 e
-  submenus voltam a aceitar o número digitado, com ou sem espaços.
-- **Topo em duas fileiras lado a lado** e **menu em colunas**
-  (três no computador, duas no celular), textos mais curtos.
-- **Moldura fechada embaixo**, inclusive abaixo do prompt.
-
-## Novidades da 2.7.2
-
-- **Moldura ao redor de tudo, bem centralizada:** menu principal,
-  submenus, Estado e Diagnóstico dentro de uma moldura simétrica,
-  menor que a tela, com margens equilibradas no celular estreito e
-  no computador. Nenhuma linha quebra a moldura.
-- **Informações no topo, antes das opções:** versão e estado de
-  atualização, autor, canal, sistema, servidor, IP público,
-  memória, disco, tempo ligada, data e tema escolhido.
-- **Tema e cores (menu 19):** Brabo ciano/dourado (padrão), Verde
-  menta, Roxo e rosa, Azul gelo, Laranja e vermelho e Branco e
-  cinza. O tema fica salvo e continua nas próximas aberturas;
-  voltar ao padrão é a opção 1 do menu 19. No mesmo menu dá para
-  ligar/desligar a animação.
-- **Animação leve:** abertura e transição de telas rápidas, pulso
-  discreto em sucesso/atenção/erro e spinner no progresso, sempre
-  respeitando o tema. Sem TTY, sem cor ou com animação desligada,
-  vira texto simples, sem atrasar o uso.
-- **Progresso animado ao instalar, ativar, desativar, reiniciar e
-  atualizar:** etapa atual/total, atividade clara (baixando,
-  conferindo assinatura/hash, instalando pacotes, configurando
-  serviço), spinner e tempo decorrido. Sem percentual inventado:
-  quando não há medida real, mostra etapa + atividade + tempo.
-  Se falhar, a animação para e mostra a etapa e o motivo.
-- **Instalação já abre o menu:** ao concluir a instalação
-  interativa, o menu principal abre sozinho com todas as opções.
-  Automação usa `--instalar-sem-abrir`.
-- Estado inclui BadVPN/UDPGW, Painel Web PRO e Loja SSH PRO na
-  lista de serviços.
-- Nenhuma função, licença, preço, módulo ou regra de backup foi
-  alterada. Backup continua somente manual.
-
-## Novidades da 2.7.1
-
-- **Visual do terminal menor, centralizado e responsivo:** menu
-  principal, submenus, Estado e Diagnóstico adaptam a largura ao
-  celular estreito e ao computador, com respiro lateral, opções
-  alinhadas, descrição curta, cores consistentes e acentos corrigidos.
-- **Estado da VPS em resumo limpo** e **Diagnóstico claro
-  primeiro**, sem despejar lista completa de portas/logs por padrão.
-
-## Novidades da 2.7.0
+## Novidades da 2.7.4
 
 - **UDP PRO próprio (menu 18, grátis):** túnel UDP em **uma porta só**
   (padrão **36712/UDP**, configurável com recusa de porta protegida e
@@ -227,7 +174,7 @@ python3 testes/teste-udppro.py
 bash testes/teste-udppro.sh
 ```
 
-## Segurança e privacidade (auditoria 2.7.1, mantida na 2.7.3)
+## Segurança e privacidade (auditoria 2.7.4)
 
 Auditoria concluiu: sem spyware, telemetria oculta, minerador,
 backdoor, chave plantada, usuário fantasma nem senha padrão. Correções

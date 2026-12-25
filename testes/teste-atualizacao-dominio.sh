@@ -112,10 +112,10 @@ confere "backup manual criado 600" '[ -f "$arquivo" ] && [ "$(stat -c %a "$arqui
 mkdir -p "$TMP/extraido"; tar -xzf "$arquivo" -C "$TMP/extraido"
 confere "backup sem segredos" '! grep -rq "SEGREDO-TOKEN\|hash-secreto\|contato-secreto" "$TMP/extraido"'
 confere "backup com planos e contas" 'grep -rq "Mensal" "$TMP/extraido" && grep -rq "cliente" "$TMP/extraido"'
-confere "backup explica limite" 'grep -rq "NAO restaura licença" "$TMP/extraido"'
+confere "backup explica limite" 'grep -rq "NAO restaura licenca" "$TMP/extraido"'
 confere "nenhum backup automatico/agendado no script" \
   '! grep -qiE "crontab|systemd.*timer|OnCalendar|backup automatico.*(criado|ativado)" "$RAIZ/brabovps.sh"'
-confere "menu diz backup somente manual" 'grep -q "Backup manual" "$RAIZ/brabovps.sh"'
+confere "menu diz backup somente manual" 'grep -q "BACKUP (SOMENTE MANUAL)" "$RAIZ/brabovps.sh"'
 
 # --- dominio/HTTPS: sucesso sem tocar site existente ---
 cat >"$TMP/nginx-available/site-existente" <<'EOF'
@@ -148,7 +148,7 @@ dominio_remover loja "Loja SSH PRO" >/dev/null
 confere "remove so o proprio" '[ ! -f "$TMP/nginx-available/brabovps-loja" ] && [ -f "$TMP/nginx-available/site-existente" ]'
 
 # --- tabela de componentes (sem rede: cache fresco) ---
-printf 'ALERTA_SCRIPT=\nALERTA_PAINEL=\nALERTA_LOJA=\nALERTA_BOT=\nREMOTA_SCRIPT=2.7.0\nREMOTA_PAINEL=1.2.1\nREMOTA_LOJA=1.2.2\n' >"$CACHE_UPDATE"
+printf 'ALERTA_SCRIPT=\nALERTA_PAINEL=\nALERTA_LOJA=\nALERTA_BOT=\nREMOTA_SCRIPT=2.7.4\nREMOTA_PAINEL=1.2.1\nREMOTA_LOJA=1.2.2\n' >"$CACHE_UPDATE"
 tabela=$(tabela_componentes)
 confere "tabela lista 9 componentes com UDP PRO" \
   'printf "%s" "$tabela" | grep -q "Gerenciador" && printf "%s" "$tabela" | grep -q "Loja SSH PRO" && printf "%s" "$tabela" | grep -q "HCR" && printf "%s" "$tabela" | grep -q "UDP PRO"'

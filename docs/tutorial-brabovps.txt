@@ -1,4 +1,4 @@
-⚡ BRABOVPS MANAGER 2.7.3 — INSTALADOR + GERENCIADOR
+⚡ BRABOVPS MANAGER 2.7.4 — INSTALADOR + GERENCIADOR
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
 
@@ -242,16 +242,3 @@ automatica se a saude falhar.
 No Painel Web PRO, a secao UDP PRO mostra estado e permite
 reiniciar, desativar e exportar o perfil com confirmacao extra.
 Instalar continua sendo pelo menu 18.
-
-
-NOVIDADES VISUAIS 2.7.3
-- Moldura centralizada ao redor de tudo, com as informacoes da VPS
-  no topo antes das opcoes.
-- Menu 19 Tema e cores: troca as cores do script e fica salvo.
-  No mesmo menu da para ligar/desligar a animacao.
-- Instalar, ativar, desativar, reiniciar e atualizar mostram
-  progresso animado com etapa, atividade e tempo, sem percentual
-  inventado. Se falhar, mostra a etapa e o motivo.
-- Ao concluir a instalacao interativa, o menu principal abre
-  sozinho com todas as opcoes. Para automacao sem abrir:
-  sudo bash brabovps.sh --instalar-sem-abrir

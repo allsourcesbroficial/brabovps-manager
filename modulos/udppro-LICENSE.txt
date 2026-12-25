@@ -1,7 +1,7 @@
-UDP PRO (BraboVPS) - aviso de licença do nucleo
+UDP PRO (BraboVPS) - aviso de licenca do nucleo
 Autor do BraboVPS: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
-O nucleo do túnel e o Hysteria 2 (versao fixada no gerenciador),
+O nucleo do tunel e o Hysteria 2 (versao fixada no gerenciador),
 software livre sob a licenca MIT abaixo, baixado somente da origem
 oficial do projeto e conferido por SHA-256 antes de instalar.
 A autenticacao, os menus, o perfil e as regras sao do BraboVPS.

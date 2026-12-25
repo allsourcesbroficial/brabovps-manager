@@ -1,7 +1,7 @@
 BRABOVPS PAINEL WEB PRO 1.2.1 - TUTORIAL COMPLETO
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
-Script companheiro: BraboVPS Manager 2.7.3
+Script companheiro: BraboVPS Manager 2.7.4
 
 Painel web para gerenciar a VPS igual ao script: contas SSH, protocolos,
 FastDNS, BHTTP, HCR, bot, firewall, diagnostico, backup, dominio e
