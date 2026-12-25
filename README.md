@@ -1,4 +1,4 @@
-# ⚡ BraboVPS Manager 2.5.2
+# ⚡ BraboVPS Manager 2.6.0
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
@@ -8,17 +8,38 @@ e interface bonita no terminal.
 
 ## Instalação (um comando na VPS)
 
+Instalação com verificação (recomendado): baixa o script, a lista de
+hashes e a assinatura do autor, confere a assinatura Ed25519 e o
+SHA-256 do script, e só então instala. Um comando por linha:
+
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/brabovps.sh" -o /tmp/brabovps.sh && sudo bash /tmp/brabovps.sh --instalar && sudo brabovps
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/brabovps.sh" -o /tmp/brabovps.sh
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/SHA256SUMS.txt" -o /tmp/SHA256SUMS.txt
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/ASSINATURA.txt" -o /tmp/ASSINATURA.txt
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/CHAVE-PUBLICA.pem" -o /tmp/CHAVE-PUBLICA.pem
+base64 -d /tmp/ASSINATURA.txt > /tmp/assinatura.bin
+openssl pkeyutl -verify -pubin -inkey /tmp/CHAVE-PUBLICA.pem -rawin -in /tmp/SHA256SUMS.txt -sigfile /tmp/assinatura.bin && echo ASSINATURA-OK
+grep " brabovps.sh$" /tmp/SHA256SUMS.txt | sed "s| brabovps.sh| /tmp/brabovps.sh|" | sha256sum -c -
+sudo bash /tmp/brabovps.sh --instalar
+sudo brabovps
 ```
+
+Se a assinatura ou o hash não conferirem, não instale: baixe de novo
+do repositório oficial. Sem `openssl` na VPS, instale antes com
+`sudo apt-get update && sudo apt-get install -y openssl ca-certificates`
+— o gerenciador nunca aceita atualização conferindo só o hash.
 
 Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brabovps --hcr` · `sudo fastdns`
 
 ## Controle total, sem depender de outro autor
 
-- Todo o código do gerenciador e dos módulos está **neste repositório**,
-  sob controle do autor: `brabovps.sh`, `modulos/bhttp-server.py`, `modulos/hcr-server.py`,
-  `modulos/instalar-fastdns.sh`, tutoriais e testes.
+- Todo o código do gerenciador e dos módulos do terminal está **neste
+  repositório** em distribuição protegida, sob controle do autor:
+  `brabovps.sh`, `modulos/bhttp-server.py`, `modulos/hcr-server.py`,
+  `modulos/instalar-fastdns.sh`, tutoriais e testes. Painel Web PRO e
+  Loja SSH PRO são programas próprios do autor distribuídos só como
+  binário nas Releases (`painel-pro-v1.2.0` e `loja-ssh-v1.2.0`), com
+  hash conferido na lista assinada; a fonte deles fica com o autor.
 - **Nenhum instalador de terceiros** é baixado ou executado. As únicas
   dependências externas são pacotes oficiais Debian/Ubuntu instalados
   via `apt` e o motor **dnstt** (software livre CC0/domínio público),
@@ -44,9 +65,65 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 | Painel Web PRO (PAGO) | 8899 local | menu 14: painel web completo, licença Pix por instalação; desinstalar perde a licença |
 | Loja SSH PRO (PAGO) | 8901 local | menu 15: site de venda de contas SSH, licença Pix por instalação; vendas caem no LivePix do dono |
 | Acesso Root | SSH | menu 16: ativar/desativar login root por senha com backup, validação e reversão automática; também no Painel Web PRO e no bot |
-| Bot Telegram | — | botões, emojis e Markdown: `/start`, `/status` completo, `/usuarios`, `/atualizacao`, `/root` seguro, `/ajuda`, só o admin |
+| Bot Telegram | — | botões, emojis e MarkdownV2, só o admin: `/start`, `/status`, `/usuarios`, `/atualizacao`, `/monitor` (avisos automáticos), `/root` seguro, `/ajuda` |
 | Firewall | — | UFW + Fail2ban com as regras dos módulos |
-| Diagnóstico / Backup | — | rede, portas, erros; backup completo com chaves |
+| Diagnóstico / Backup | — | rede, portas, erros; backup **somente manual** (seguro sem segredos ou completo com chaves) |
+
+## Novidades da 2.6.0
+
+- **Avisos automáticos no bot (só admin):** contas vencendo em 7, 3, 1 dia,
+  hoje e vencidas (gerenciador, loja e sistema, com o servidor de cada
+  conta quando houver), serviço instalado que caiu e quando voltou, disco
+  em 85%/95%, memória, VPS sobrecarregada, certificado HTTPS e licença do
+  painel/loja vencendo e atualização disponível. Cada aviso sai uma vez
+  por marco, sem spam. Liga/desliga e limiares em `/monitor` no bot ou no
+  menu 7, opção 3.
+- **Menu 11 Atualizar componentes:** tabela com gerenciador, painel simples,
+  bot, Painel Web PRO, Loja SSH PRO, FastDNS, BHTTP e HCR (estado, versão
+  atual, versão nova e aviso). Atualiza tudo ou um só, com assinatura e
+  hash conferidos, sem pedir token, senha ou licença. Licença, dados,
+  planos, preços e tokens são preservados, serviço desligado continua
+  desligado e, se a conferência falhar, o componente volta sozinho para a
+  versão anterior.
+- **Assistente de domínio e HTTPS** nos menus 14 (opção 6) e 15 (opção 7):
+  DNS guiado, conferência do apontamento, arquivo próprio por produto,
+  certificado gratuito e volta automática se algo falhar, sem alterar
+  sites que já existem na VPS.
+- **Acesso Root no bot** continua consultivo e seguro: estado real do SSH,
+  sem pedir nem mostrar senha. Ativar, desativar e trocar a senha é pelo
+  menu 16 ou pelo Painel Web PRO. Ações do bot ficam registradas localmente.
+- **Painel Web PRO e Loja SSH PRO 1.2.0 (as 12 melhorias):** teste
+  grátis e cupons na loja, área do cliente, avisos de vencimento com
+  mensagem pronta para envio manual, segurança do painel (duas etapas,
+  códigos de recuperação de uso único, sessões revogáveis, bloqueio
+  progressivo, registro de ações e confirmação extra em ação sensível),
+  backup somente manual sem segredos, personalização e preços sempre
+  do dono (a loja nasce sem plano e sem preço pronto), status público
+  limpo e manutenção sem derrubar conta ativa, relatórios/exportação
+  sem segredo, assistente de domínio/HTTPS do painel, aviso de versão
+  nova com estado interno local para o bot/monitor e multissservidor.
+- **Outros servidores (multissservidor da Loja SSH PRO):** a loja
+  central vende em vários servidores e cada servidor extra é uma
+  instalação própria, com licença Loja SSH PRO própria, pareamento
+  assinado de uso único, capacidade com reserva de vaga no checkout e
+  escolha do cliente ou automática pela menor lotação. Servidor fora
+  do ar sai da venda nova sem derrubar as contas dele; trabalho pago
+  espera na fila e entrega quando ele volta. O Painel Web PRO
+  gerencia a VPS onde está instalado.
+
+## Backup: somente manual
+
+Não existe backup automático, agendado ou periódico no BraboVPS. Backup
+só quando o dono pede: botão manual no Painel Web PRO e na Loja SSH PRO,
+ou menu 10 do gerenciador. O **backup seguro manual** guarda somente dados
+não secretos (contas com validade, planos e preços da loja, domínios,
+versões e estado dos serviços): sem senhas, tokens, chaves nem licença.
+Por isso ele **não restaura licença nem senha** — licença continua por
+instalação (desinstalar perde, reinstalar exige comprar de novo) e as
+senhas devem ser guardadas separadas. O backup completo manual continua
+existindo para quem quer as configurações e chaves, com o aviso de que
+contém segredos. Atualizar pelo menu 11 não cria arquivo de backup para
+o usuário.
 
 ## Verificação
 
@@ -55,7 +132,45 @@ brabovps --verificar
 brabovps --simular
 python3 testes/teste-bhttp.py
 python3 testes/teste-hcr.py
+python3 testes/teste-bot-monitor.py
+bash testes/teste-atualizacao-dominio.sh
+bash testes/teste-seguranca.sh
 ```
+
+## Segurança e privacidade (auditoria 2.6.0)
+
+Auditoria concluiu: sem spyware, telemetria oculta, minerador,
+backdoor, chave plantada, usuário fantasma nem senha padrão. Correções
+incorporadas:
+
+- **Contas de túnel (BHTTP/HCR/FastDNS)** aparecem no gerenciador
+  (menu 2, listar, e no estado de cada módulo). Trocar o usuário
+  bloqueia, apaga ou mantém a conta antiga, com confirmação. Nome
+  reservado, conta de sistema e colisão com conta de outro módulo são
+  recusados; redefinir a senha de conta alheia exige digitar a
+  confirmação.
+- **Desinstalação (menu 12)** tem duas opções claras: remover só o
+  gerenciador preservando dados/licença/contas/Acesso Root, ou limpeza
+  completa apagando tudo do BraboVPS — e a licença do painel/loja é
+  perdida, conforme a regra. A tela lista o que fica e o que sai.
+- **Minimização:** avisos automáticos do bot nascem **desligados** e só
+  ligam se você escolher; nomes de conta vão mascarados no Telegram e
+  o journal vai sem IP, usuário, e-mail nem segredo; relatório de
+  suporte sanitizado (inclusive usuários) em arquivo temporário
+  seguro; IP público com cache de 1 hora. Menu **17 Privacidade**
+  explica o que sai da VPS, para onde e por quê (GitHub na
+  atualização, Telegram se configurar, LivePix do dono e do autor da
+  licença, DNS/certificado e IP público).
+- **Rede/instalação:** sem `openssl`, o gerenciador instala o
+  verificador ou aborta a atualização — nunca degrada para só hash.
+  O motor dnstt é compilado de **commit fixado** da fonte oficial,
+  conferido antes de compilar. Painel Web PRO e Loja SSH PRO só
+  instalam depois de assinatura + hash conferidos e do programa
+  responder à conferência.
+- **Guardas automatizadas** em `testes/teste-seguranca.sh`: falham se
+  surgirem termos de mineração, `useradd` fora dos pontos conhecidos,
+  URL externa não aprovada ou escrita em sudoers, chave SSH, cron ou
+  hosts.
 
 ## Limites honestos
 
@@ -116,9 +231,10 @@ recuperação nem transferência. Anti-crack: chave pública oficial fixada
 no binário (trocar no config não libera), servidor de licenças só via
 HTTPS, gate de licença também no agente root, anti-retrocesso de relógio
 e heartbeat assinado com graça offline de 72h. O token LivePix fica só
-no servidor de licenças do autor. Enquanto `licencas_url` em
-`modulos/painel-pro.json` estiver vazio, as vendas não abriram e o menu
-14 avisa sem cobrar nada.
+no servidor de licenças do autor. A config assinada
+`modulos/painel-pro.json` já aponta para o servidor de licenças oficial
+e para a Release `painel-pro-v1.2.0`: o menu 14 baixa o binário, confere
+assinatura e hash, instala e ativa com Pix automático.
 
 ## 🛒 Loja SSH PRO — opção paga (menu 15)
 
@@ -134,11 +250,14 @@ Lá dentro está o passo a passo completo: instalar, criar a senha do
 admin da loja, domínio e token LivePix do dono, abrir o túnel SSH,
 acessar `http://127.0.0.1:8901`, escolher o plano da licença e pagar o
 QR Pix; depois, apontar o domínio com HTTPS (Nginx) para a loja local
-e divulgar. Tutorial: `docs/tutorial-loja-ssh-pro.txt`.
+e divulgar. A loja nasce sem nenhum plano e sem preço pronto: nome,
+dias, limite e valor quem define é o dono, no admin. Tutorial:
+`docs/tutorial-loja-ssh-pro.txt`.
 
 Regras: 1 licença = 1 instalação; cada instalação ativa novamente;
 **desinstalar perde a licença** (reinstalar = comprar de novo), sem
 recuperação nem transferência. Licença vencida trava só a loja; as
-contas já vendidas seguem até vencer. Enquanto `licencas_url` em
-`modulos/loja-ssh.json` estiver vazio, as vendas não abriram e o menu
-15 avisa sem cobrar nada.
+contas já vendidas seguem até vencer. A config assinada
+`modulos/loja-ssh.json` já aponta para o servidor de licenças oficial
+e para a Release `loja-ssh-v1.2.0`: o menu 15 baixa o binário, confere
+assinatura e hash, instala e ativa com Pix automático.

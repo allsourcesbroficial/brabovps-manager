@@ -1,91 +1,122 @@
-🛒 LOJA SSH PRO DO BRABOVPS — OPÇÃO PAGA VIA PIX
+LOJA SSH PRO 1.2.0 DO BRABOVPS - TUTORIAL COMPLETO
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
+Script companheiro: BraboVPS Manager 2.6.0
 
-O BraboVPS Manager continua grátis no terminal. A Loja SSH PRO é a
-opção paga: um site de venda de contas SSH rodando na sua VPS. O
-cliente entra no site da sua loja, escolhe o plano, paga via Pix e
-recebe a conta SSH criada automaticamente, com usuário, senha e
-validade. Você configura planos, preços e o seu LivePix no admin
-da loja.
+O BraboVPS Manager continua gratis no terminal. A Loja SSH PRO e a
+opcao paga: um site de venda de contas SSH rodando na sua VPS. O
+cliente entra na vitrine da sua loja, escolhe o plano, paga via Pix e
+recebe a conta SSH criada automaticamente, com usuario, senha e
+validade. Voce configura planos, precos e o seu LivePix no admin.
+O visual e de vidro escuro com desfoque, menu lateral estreito de
+icones no computador e menu inferior flutuante no celular, com topo
+de boas-vindas e cartoes grandes de numeros coloridos. O mesmo
+visual vale para a vitrine, a area do cliente, o admin do dono, o
+Painel Web PRO e o admin de licencas do autor.
 
-SÃO DOIS PAGAMENTOS SEPARADOS — ENTENDA ANTES DE PAGAR
-1. Licença da loja, paga ao autor @VEM_BRABO: é o preço de usar o
-programa da loja na sua VPS, pelo QR Pix na tela de ativação.
-2. Vendas de contas SSH, pagas a você: cada cliente paga no seu
-LivePix e o dinheiro cai direto na sua conta, sem passar pelo
-autor. O token LivePix é o seu, fica guardado só na sua VPS, e o
-autor não tem acesso a ele nem às suas vendas.
+SAO DOIS PAGAMENTOS SEPARADOS, ENTENDA ANTES DE PAGAR
+1. Licenca da loja, paga ao autor @VEM_BRABO: e o preco de usar o
+programa da loja nesta instalacao, pelo QR Pix na tela de ativacao.
+2. Vendas de contas SSH, pagas a voce: cada cliente paga no seu
+LivePix e o dinheiro cai direto na sua conta, sem passar pelo autor.
+O token LivePix das vendas e o seu, fica guardado somente na sua VPS,
+e o autor nao tem acesso a ele nem as suas vendas.
+
+AS 12 MELHORIAS DESTA RODADA
+1. Teste gratis configurado pelo dono, com antiabuso e expiracao.
+2. Cupons de desconto, com vigencia, tetos e reserva no pedido.
+3. Area do cliente: conta, validade, troca de senha, isolamento.
+4. Avisos de vencimento com mensagem pronta para envio manual.
+5. Seguranca do Painel Web PRO: duas etapas, sessoes, registro.
+6. Backup somente manual na loja e no painel, sem segredo dentro.
+7. Personalizacao da loja e precos sempre definidos pelo dono.
+8. Status publico limpo e manutencao sem derrubar conta ativa.
+9. Relatorios e exportacao, sem segredo e sem formula de planilha.
+10. Assistente de dominio e HTTPS no Painel Web PRO.
+11. Aviso de versao nova e estado interno para bot e monitor.
+12. Multissservidor real: varios servidores, cada um com licenca
+propria, pareamento assinado, capacidade e escolha do cliente.
+
+ANTES DE INSTALAR: CONFIRA O PACOTE
+Baixe o pacote completo do canal oficial e, dentro da pasta dele,
+rode este comando antes de qualquer instalador:
+sha256sum -c SHA256SUMS.txt
+Tudo precisa responder OK. Se algo falhar, nao instale: baixe de
+novo. O instalador manual tambem confere o binario contra o
+SHA256SUMS.txt ao lado dele e recusa se nao bater ou se o arquivo
+de hashes nao estiver junto. Pelo menu do BraboVPS Manager, o
+script ja confere a assinatura do download antes de instalar.
 
 COMO INSTALAR E ATIVAR, PASSO A PASSO
 1. Na VPS, abra o gerenciador:
 sudo brabovps
-2. Entre no menu 15 Loja SSH PRO (PAGO - Pix).
-3. Se quiser, leia primeiro a opção 1, que explica tudo na tela.
-4. Escolha a opção 2 Instalar Loja SSH PRO e ativar com Pix.
-5. O script baixa a loja oficial do autor, confere a assinatura,
-instala nesta VPS e pede três coisas: a senha do admin da loja
-(guarde, é com ela que você gerencia a loja), o domínio público
-da loja (exemplo loja.seudominio.com, pode deixar vazio para
-teste local) e o seu token LivePix (pode deixar vazio agora e
-configurar depois no admin da loja).
-6. No final, o script mostra o comando do túnel SSH. Rode ele no
-seu computador ou no Termux, trocando pelo IP da sua VPS:
+2. Entre no menu 15 Loja SSH PRO, opcao paga via Pix.
+3. Se quiser, leia primeiro a opcao 1, que explica tudo na tela.
+4. Escolha a opcao 2, instalar a Loja SSH PRO e ativar com Pix.
+5. O script baixa a loja oficial do autor, confere a integridade,
+instala nesta VPS e pede tres coisas: a senha do admin da loja,
+que voce deve guardar bem, o dominio publico da loja, por exemplo
+loja.seudominio.com, podendo deixar vazio para teste local, e o seu
+token LivePix, podendo deixar vazio agora e configurar depois.
+6. No final, o script mostra o comando do tunel SSH. Rode ele no seu
+computador ou no Termux, trocando pelo IP da sua VPS:
 ssh -L 8901:127.0.0.1:8901 root@IP_DA_SUA_VPS
 7. Deixe esse terminal aberto e abra no navegador:
 http://127.0.0.1:8901
-8. Entre com a senha do admin da loja. Sem licença, aparece a
-tela de ativação com os planos e o preço definido pelo autor.
-9. Escolha o plano da licença e clique para ativar: aparece o
-QR Code Pix e o Pix copia-e-cola. Esse Pix é o da licença, pago
-ao autor.
-10. Pague no app do seu banco. A confirmação é automática:
-pagou, liberou sozinho em instantes, sem código manual e sem
-esperar ninguém aprovar. A loja desbloqueia na hora.
-11. No admin da loja, configure sua chave de recebimento Pix (se
-ainda não colocou) e cadastre os planos e preços das contas SSH
-que você vai vender. A loja nasce SEM nenhum plano e SEM preço
-pronto: quem define nome, dias, limite e valor é você, dono da
-loja, em Planos. Enquanto não cadastrar, a vitrine mostra
-"Loja em configuração" e não vende nada. Para renovar a licença, é o mesmo caminho, na mesma
-instalação.
+8. Entre com a senha do admin da loja. Sem licenca, aparece a tela
+de ativacao com os planos e o preco definido pelo autor.
+9. Escolha o plano da licenca e ative: aparece o QR Code Pix e o Pix
+copia e cola. Esse Pix e o da licenca, pago ao autor.
+10. Pague no app do seu banco. A confirmacao e automatica: pagou,
+liberou sozinho em instantes, sem codigo manual e sem esperar
+ninguem aprovar. A loja desbloqueia na hora.
+11. No admin, configure sua chave de recebimento Pix, se ainda nao
+colocou, e cadastre planos e precos das contas SSH que vai vender.
+A loja nasce SEM nenhum plano e SEM preco pronto: quem define nome,
+dias, limite e valor e voce, dono da loja, na aba Planos. Enquanto
+nao cadastrar, a vitrine mostra Loja em configuracao e nao vende.
+Renovar a licenca e o mesmo caminho, na mesma instalacao.
+Atualizar pelo menu 11 ou pelo instalador preserva configuracao,
+dados e licenca desta instalacao: so o binario troca, e o servico
+reinicia somente se ja estava ativo. Servico parado continua parado.
+Instalacao manual, somente se precisar, na pasta do binario:
+sudo bash instalar-loja-ssh.sh ./brabovps-loja-linux-amd64
 
 COMO PEGAR O TOKEN LIVEPIX DO DONO DA LOJA
-Esse token é da sua conta, para as vendas de contas SSH caírem
-direto para você. Ele não é a senha da sua conta e não deve ser
-enviado para o autor, suporte, grupo ou chat.
-1. Crie ou entre na sua conta no site oficial livepix.gg e deixe
-a conta pronta para receber.
-2. Abra o painel oficial https://www.livepix.cc/app e confira o
-endereço no navegador antes de entrar.
-3. Toque em Entrar com LivePix.gg e autorize o acesso com a sua
-conta.
-4. Dentro do painel, abra o seu perfil e copie o Token de API.
-5. Volte para a sua loja e cole esse token em Configurações, no
-campo Chave de recebimento Pix do dono. Depois toque em Salvar
-configurações. Se ainda estiver instalando pelo menu 15, pode
-colar quando o script pedir Seu token LivePix ou deixar vazio e
-colocar depois no admin da loja. O tutorial também está na opção
-6 do menu 15 e em Configurações, dentro do admin da loja.
-6. Cadastre seus planos e preços e faça uma compra de teste de
-valor baixo antes de divulgar a loja.
-Use somente os endereços oficiais livepix.gg e livepix.cc. Não
-cole senha da conta nem código de verificação na loja. Não mande
-token por print, issue, grupo ou chat. Se aparecer autorização
-vencida, saia e entre novamente pelo painel oficial. Se houver
-taxa pendente, regularize a conta antes de vender. O token fica
-guardado somente na sua VPS e nunca aparece para o cliente.
+Esse token e da sua conta, para as vendas cairem direto para voce.
+Ele nao e a senha da sua conta e nao deve ser enviado para o autor,
+suporte, grupo ou chat. Ninguem do suporte pede esse token.
+1. Crie ou entre na sua conta no site oficial livepix.gg e deixe a
+conta pronta para receber.
+2. Abra o painel oficial e confira o endereco no navegador:
+https://www.livepix.cc/app
+3. Toque em Entrar com LivePix.gg e autorize o acesso.
+4. Dentro do painel livepix.cc, abra seu perfil e copie o Token de API.
+5. Volte para a sua loja e cole esse token em Configuracoes, no
+campo Chave de recebimento Pix do dono. Toque em Salvar.
+Se ainda estiver instalando pelo menu 15, pode colar quando o script
+pedir o seu token LivePix ou deixar vazio e colocar depois no admin.
+6. Cadastre planos e precos e faca uma compra de teste de valor
+baixo, no seu proprio LivePix, antes de divulgar a loja.
+Use somente os enderecos oficiais livepix.gg e livepix.cc.
+Nao cole senha da conta nem codigo de verificacao na loja.
+Nao mande token por print, issue, grupo ou chat.
+Se aparecer autorizacao vencida, saia e entre novamente pelo painel
+oficial. Se houver taxa pendente, regularize a conta antes de vender.
+O token fica somente na sua VPS e nunca aparece para o cliente.
 
-ABRIR A LOJA AO PÚBLICO — DOMÍNIO + HTTPS
-A loja roda local na porta 8901, sem expor direto. Quem recebe
-os clientes é o Nginx com HTTPS na frente dela.
-1. No seu provedor de domínio, crie um registro DNS tipo A:
+ABRIR A LOJA AO PUBLICO, DOMINIO E HTTPS
+A loja roda local na porta 8901, sem expor direto. Quem recebe os
+clientes e o servidor web com HTTPS na frente dela.
+1. No provedor de dominio, crie um registro DNS tipo A com o nome
 loja.seudominio.com apontando para o IP da sua VPS.
-2. Instale o Nginx e o certbot na VPS:
+2. Instale o servidor web e a ferramenta de certificado, um comando
+por linha:
+apt-get update
 apt-get install -y nginx certbot python3-certbot-nginx
-3. Crie o arquivo do site no Nginx:
+3. Crie o arquivo do site:
 nano /etc/nginx/sites-available/loja
-4. Cole este conteúdo, trocando pelo seu domínio:
+4. Cole este conteudo, trocando pelo seu dominio:
 server {
     listen 80;
     server_name loja.seudominio.com;
@@ -97,51 +128,153 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 }
-5. Ative o site e recarregue o Nginx:
+5. Ative o site e recarregue, um comando por linha:
 ln -s /etc/nginx/sites-available/loja /etc/nginx/sites-enabled/loja
-nginx -t && systemctl reload nginx
-6. Emita o certificado HTTPS gratuito, trocando o domínio:
+nginx -t
+systemctl reload nginx
+6. Emita o certificado HTTPS gratuito, trocando o dominio:
 certbot --nginx -d loja.seudominio.com
-7. Pronto: divulgue https://loja.seudominio.com para os
-clientes. A porta 8901 continua fechada para fora.
+7. Pronto: divulgue o endereco seguro da sua loja aos clientes.
+A porta 8901 continua fechada para fora.
+No Painel Web PRO existe assistente proprio de dominio e HTTPS para
+o painel. Dominio da loja e dominio do painel sao coisas separadas.
 
-REGRAS DA LICENÇA — LEIA ANTES DE PAGAR
-1 licença vale para 1 instalação, nesta VPS. Cada instalação
-ativa novamente. Desinstalou, perdeu: desinstalar apaga a
-identidade e a licença, e reinstalar exige comprar de novo. Sem
-recuperação e sem transferência para outra VPS. Licença vencida
-trava só a loja, o site e as vendas param; as contas SSH já
-vendidas continuam funcionando até a validade de cada uma, e o
-SSH e os túneis da VPS seguem normais. Ninguém do suporte pede
-sua senha nem o seu token LivePix: o pagamento da licença é só
-pelo QR Pix dentro da loja, e o token do seu LivePix você cola
-somente no admin da sua loja, na sua VPS.
+USAR A LOJA NO DIA A DIA
+Resumo: vendas, pedidos, contas, servidores e alertas.
+Pedidos e Contas: acompanhar, renovar e resolver entrega.
+Planos: nome, dias, limite e preco definidos por voce.
+Cupons: desconto com vigencia e teto de usos, contando reserva de
+pedido aguardando pagamento. Cupom de 100 por cento libera sem Pix.
+Teste gratis: voce liga ou desliga, define dias e tetos antiabuso.
+Conta de teste expira na hora certa e nao vira conta paga sozinha.
+Clientes e avisos: lista de quem esta vencendo, com mensagem pronta
+para voce copiar e enviar manualmente. Nada e enviado sozinho.
+Area do cliente: o cliente entra, ve a conta e a validade e troca a
+propria senha, sem ver dado de outro cliente.
+Aparencia: cores com contraste conferido, logo e banner validados
+pelo conteudo do arquivo, links da sua loja. Confira no celular e no
+computador depois de salvar.
+Status e manutencao: pagina publica limpa, sem endereco interno, sem
+carga e sem quantidade de usuarios. Manutencao da loja toda ou de um
+servidor pausa venda nova, sem derrubar pedido ja pago nem conta ativa.
+Relatorios: vendas e exportacao sem segredo, com texto de cliente
+neutralizado para nao virar formula de planilha.
+Revendedores: desconto e credito, com a mesma reserva de vaga.
+Aviso de versao nova somente avisa: a loja nunca baixa nem executa
+atualizacao sozinha. Atualizar e pelo menu 11 do script, e o bot e o
+monitor leem o estado interno local desta VPS, sem porta nova.
 
-SE AS VENDAS AINDA NÃO ABRIRAM
-Se ao escolher a opção 2 aparecer o aviso de que as vendas
-ainda não foram abertas pelo autor, nenhum pagamento é pedido e
-nada é cobrado. Acompanhe a abertura no canal, atualize no
-menu 11 e volte ao menu 15.
+MULTISSSERVIDOR, VARIOS SERVIDORES NA MESMA LOJA
+A loja central vende contas em varios servidores. Ligue somente se
+voce realmente tem outro servidor para entregar contas.
+Cada servidor extra e uma instalacao propria da Loja SSH PRO,
+naquela VPS, e precisa da licenca Loja SSH PRO propria dele.
+Licenca da central nao libera o servidor extra, e o contrario tambem
+nao. Desinstalar um servidor perde a licenca daquele servidor.
+Pareamento: na central, na aba Servidores, gere o convite de uso
+unico e conclua o pareamento na instalacao do servidor extra,
+seguindo a tela. Convite usado, expirado ou errado e recusado.
+Nenhuma senha de servidor fica guardada na central: o servidor extra
+busca os trabalhos na central, com assinatura, sem porta de entrada.
+Capacidade: voce define a capacidade de cada servidor. Conta da
+loja, reserva aguardando pagamento ou entrega e conta de fora
+encontrada nele ocupam vaga. A ultima vaga e reservada no pedido,
+sem corrida furar a capacidade.
+Escolha: o cliente pode escolher servidor pelo rotulo e regiao,
+vendo somente faixa de vagas, ou deixar automatico. Automatico
+escolhe a menor lotacao com saude boa.
+Fora da venda nova: servidor offline, em manutencao, esvaziando, com
+licenca vencida ou lotado nao recebe venda nova daquele plano.
+Offline nao derruba as contas dele: elas seguem ate a validade, e
+trabalho ja pago espera na fila e entrega quando ele volta, uma vez
+so, sem duplicar conta.
+Renovacao fica fixada no servidor da conta: nao muda de servidor
+sozinha. Mover pedido so antes de a conta ser criada e confirmada.
+Plano pode ser limitado a servidores marcados. Nenhum marcado quer
+dizer todos os disponiveis.
+Com o multissservidor desligado, tudo continua entregue neste
+servidor, como antes. Loja antiga atualiza sem perder dado e sem
+criar backup sozinha.
 
-QUEM VÊ O QUÊ — AUTOR X DONO DA LOJA
-São visões separadas, sem mistura. As vendas de licenças ficam
-no servidor de licenças, na VPS do autor, nunca na VPS do
-cliente: lá o autor vê somente planos e preço da licença,
-pedidos Pix da licença, licenças vendidas e revogação. Já a
-sua loja é o passo a passo acima: túnel SSH, navegador e senha
-do admin da sua loja; lá você vê somente a sua loja, planos,
-pedidos, vendas e contas dos seus clientes. O autor não entra
-na loja de cliente nenhum, não vê as suas vendas de contas SSH
-e não recebe esse dinheiro. E cliente nenhum acessa o admin de
-licenças do autor.
+BACKUP SOMENTE MANUAL
+Na aba Backup, o backup somente acontece quando voce toca no botao,
+confirma e digita a senha do admin. Senha do arquivo e opcional e
+forte, se voce quiser proteger ainda mais.
+Nao existe backup automatico, nem agendado, nem antes de atualizar.
+O arquivo nunca leva chave de recebimento Pix, senha ou resumo de
+senha, entrega, codigo Pix, licenca, identidade da instalacao nem
+pareamento de servidor.
+Restaurar mostra previa sem aplicar, mescla sem duplicar e recusa
+arquivo adulterado, senha errada ou versao futura.
+Restaurar em outra VPS exige licenca ativa daquela instalacao e nao
+ressuscita licenca, pareamento nem conta do sistema: servidor
+restaurado precisa parear de novo.
+Guarde o arquivo fora da VPS. Quem nao toca no botao, nao tem backup.
+
+REGRAS DA LICENCA, LEIA ANTES DE PAGAR
+Uma licenca vale para uma instalacao, nesta VPS.
+Cada instalacao ativa novamente, inclusive cada servidor extra.
+Desinstalou, perdeu: desinstalar apaga a identidade e a licenca, e
+reinstalar exige comprar de novo.
+Sem recuperacao e sem transferencia para outra VPS.
+Licenca vencida trava somente a loja: site e vendas param, contas ja
+vendidas continuam ate a validade de cada uma, e SSH e tuneis da VPS
+seguem normais.
+O Painel Web PRO tem verificacao em duas etapas e recuperacao de
+login somente local, como root na VPS. Isso e do login do painel e
+nunca recupera licenca da loja nem do painel.
+Acesso root por senha e aba do Painel Web PRO, com risco explicado
+no tutorial do painel: senha longa, dificil e desativar ao terminar.
+
+SE AS VENDAS AINDA NAO ABRIRAM
+Se ao escolher instalar aparecer aviso de que as vendas ainda nao
+foram abertas pelo autor, nenhum pagamento e pedido e nada e
+cobrado. Acompanhe a abertura no canal, atualize no menu 11 e volte
+ao menu 15.
+
+QUEM VE O QUE, AUTOR E DONO DA LOJA
+Sao visoes separadas, sem mistura. Vendas de licencas ficam no
+servidor de licencas, na VPS do autor, nunca na VPS do cliente: la o
+autor ve somente planos e preco da licenca, pedidos Pix da licenca,
+licencas vendidas e revogacao, no admin de visual novo.
+Na sua loja, voce ve somente a sua loja: planos, pedidos, vendas,
+servidores e contas dos seus clientes. O autor nao entra na loja de
+cliente nenhum, nao ve suas vendas de contas SSH e nao recebe esse
+dinheiro. Cliente nenhum acessa o admin de licencas do autor.
 
 SUPORTE
-Deu erro? Menu 13 Suporte - reportar erro no GitHub. Ele gera
-um relatório sanitizado, sem senha, token, chave, IP nem
-hostname, e mostra o link pronto da issue. Abra o link, revise
-o texto e poste com sua conta GitHub. Nunca cole sua senha do
-admin nem o seu token LivePix em issue nenhuma.
+Deu erro: menu 13 do script, suporte pelo GitHub. Ele gera relatorio
+sanitizado, sem senha, token, chave, IP nem nome da maquina, e mostra
+o link pronto da issue. Abra o link, revise o texto e poste com sua
+conta. Nunca cole senha do admin nem token LivePix em issue nenhuma.
 
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
-Repositório oficial: https://github.com/allsourcesbroficial/brabovps-manager
+Repositorio oficial: https://github.com/allsourcesbroficial/brabovps-manager
+
+SEGURANCA E PRIVACIDADE, EM PORTUGUES SIMPLES
+Sem rastreio escondido, sem minerador, sem usuario fantasma e sem
+senha padrao: a senha do admin e a que voce cria na instalacao.
+O que sai desta VPS: para o servidor de licencas vai o codigo desta
+instalacao, a chave publica dela e a confirmacao assinada de que ela
+continua ativa. O Pix de cada cliente e criado na sua conta LivePix,
+com valor e codigo do pedido. A sua chave de recebimento fica so
+nesta VPS e nunca aparece para o cliente nem para o autor. No teste
+gratis, o endereco de internet de quem pede fica guardado so como
+codigo com segredo local, pelo prazo de espera que voce configurou,
+com minimo de 90 dias, e depois e apagado. Com varios servidores, a
+central e cada servidor seu trocam so o necessario para criar e
+conferir as contas vendidas. Dados dos seus clientes ficam aqui.
+A loja escuta somente local por padrao. Publica, so atras de dominio
+com HTTPS. Endereco de cliente e cookie seguro so valem vindos do
+proxy local ou de proxy em rede privada configurado. O endereco da
+LivePix aceito e somente o oficial, com https.
+
+DESINSTALAR: O QUE SAI E O QUE FICA
+Desinstalar apaga identidade, licenca e pareamento com a central, e
+desativa os servicos. Voce perde a licenca, sem recuperacao.
+Permanecem nesta VPS: contas SSH ja vendidas ate a validade de cada
+uma, dados da loja com planos, pedidos, clientes e configuracao,
+inclusive a chave de recebimento salva, backups manuais que voce
+criou, programa e servicos desativados. Para limpar esses restos,
+apague a pasta de dados pelo script ou pelo SSH depois.

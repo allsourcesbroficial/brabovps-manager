@@ -1,4 +1,4 @@
-⚡ BRABOVPS MANAGER 2.5.2 — INSTALADOR + GERENCIADOR
+⚡ BRABOVPS MANAGER 2.6.0 — INSTALADOR + GERENCIADOR
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
 
@@ -6,8 +6,19 @@ Todos os módulos são próprios, sem depender de instalador de outro autor.
 SSH, protocolos, FastDNS, BHTTP, HCR, painel, bot, firewall, diagnóstico e backup
 em uma interface premium no terminal.
 
-1) Na VPS Debian/Ubuntu, cole um comando só:
-curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/brabovps.sh" -o /tmp/brabovps.sh && sudo bash /tmp/brabovps.sh --instalar && sudo brabovps
+1) Na VPS Debian/Ubuntu, instale com verificação. Um comando por linha:
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/brabovps.sh" -o /tmp/brabovps.sh
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/SHA256SUMS.txt" -o /tmp/SHA256SUMS.txt
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/ASSINATURA.txt" -o /tmp/ASSINATURA.txt
+curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/CHAVE-PUBLICA.pem" -o /tmp/CHAVE-PUBLICA.pem
+base64 -d /tmp/ASSINATURA.txt > /tmp/assinatura.bin
+openssl pkeyutl -verify -pubin -inkey /tmp/CHAVE-PUBLICA.pem -rawin -in /tmp/SHA256SUMS.txt -sigfile /tmp/assinatura.bin && echo ASSINATURA-OK
+grep " brabovps.sh$" /tmp/SHA256SUMS.txt | sed "s| brabovps.sh| /tmp/brabovps.sh|" | sha256sum -c -
+sudo bash /tmp/brabovps.sh --instalar
+sudo brabovps
+Se a assinatura ou o hash nao conferirem, nao instale. Baixe de novo do
+repositorio oficial. Sem openssl na VPS, instale antes:
+sudo apt-get update && sudo apt-get install -y openssl ca-certificates
 
 2) Depois de instalado, abra o gerenciador quando quiser:
 sudo brabovps
@@ -51,21 +62,45 @@ Sem payload HTTP. O perfil contém a senha, não poste em grupo público.
 8) Painel web local e bot Telegram: menu 7.
 O painel fica só local com token, acesse por túnel SSH.
 O token do bot fica somente na VPS, nunca no chat.
-Bot com botoes e emojis: /start abre a tela inicial, /status mostra
-todos os servicos, /usuarios mostra as contas e validades,
-/atualizacao confere se ha versao nova, /root abre o menu de acesso
-root seguro (so admin, com confirmacao, sem senha e sem comando
-livre) e /ajuda lista os comandos.
+Bot com botoes e emojis, somente para o admin: /start abre a tela
+inicial, /status mostra todos os servicos, /usuarios mostra as contas
+e validades, /atualizacao confere se ha versao nova, /monitor liga e
+desliga os avisos automaticos, /root abre o acesso root seguro (so
+consulta o estado, nunca pede senha e sem comando livre) e /ajuda
+lista os comandos.
+Avisos automaticos do bot nascem DESLIGADOS e so ligam se voce
+escolher, na instalacao do bot, no /monitor ou no menu 7, opcao 3.
+Avisos: contas vencendo em 7, 3, 1 dia, hoje e
+vencidas, servico instalado que caiu e quando voltou, disco cheio,
+memoria alta, VPS sobrecarregada, certificado e licenca vencendo e
+atualizacao disponivel. Cada aviso sai uma vez por marco, sem spam.
+Ligar, desligar e ajustar os limiares: /monitor no bot ou menu 7,
+opcao 3, no gerenciador.
+Nos avisos e na lista do bot, nomes de conta vao mascarados.
 Quem ja tinha o bot: atualize pelo menu 11 e abra o BraboVPS uma vez;
 o bot novo entra sozinho, sem pedir token de novo.
 
 9) Firewall: menu 8. Instala UFW e Fail2ban já com as regras dos módulos.
 
-10) Diagnóstico: menu 9. Backup completo: menu 10.
-Guarde o backup fora da VPS, ele contém chaves e senhas.
+10) Diagnóstico: menu 9. Backup: menu 10, SOMENTE MANUAL.
+Nao existe backup automatico, agendado ou periodico. Backup so
+quando voce pede: botao manual no Painel Web PRO e na Loja SSH PRO
+ou menu 10 do gerenciador.
+Opcao 1 do menu 10: backup seguro manual, sem senhas, tokens,
+chaves nem licenca. Ele nao restaura licenca nem senha: guarde suas
+senhas separadas. Licenca e por instalacao, desinstalar perde.
+Opcao 2 do menu 10: backup completo manual, com configuracoes e
+chaves. Guarde fora da VPS, ele contem segredos.
 
-11) Atualizar tudo pelo GitHub do autor: menu 11.
-A atualizacao so e aceita com assinatura do autor e hash conferidos.
+11) Atualizar componentes: menu 11.
+Mostra a tabela com gerenciador, painel simples, bot, Painel Web
+PRO, Loja SSH PRO, FastDNS, BHTTP e HCR: estado, versao atual,
+versao nova e aviso. Atualiza tudo ou um so, digitando o numero.
+A atualizacao so e aceita com assinatura do autor e hash conferidos,
+sem pedir token, senha ou licenca. Licenca, dados, planos, precos e
+tokens sao preservados e servico desligado continua desligado.
+Se a conferencia de um componente falhar, ele volta sozinho para a
+versao anterior. Atualizar nao cria arquivo de backup para voce.
 
 12) Protecao: o codigo vai ofuscado e cada arquivo confere a propria
 integridade ao abrir. Se alguem alterar, ele recusa rodar.
@@ -88,6 +123,8 @@ abrir o tunel SSH, acessar http://127.0.0.1:8899, escolher o plano
 e pagar o QR Pix. Pagou, liberou automatico.
 1 licenca = 1 instalacao. Desinstalar perde a licenca e reinstalar
 exige comprar de novo, sem recuperacao.
+Dominio com HTTPS: menu 14, opcao 6, assistente guiado.
+Backup somente manual e outros servidores: menu 14, opcao 7.
 Tutorial completo: docs/tutorial-painel-web-pro.txt
 
 14) Loja SSH PRO (OPCAO PAGA via Pix): menu 15.
@@ -100,6 +137,9 @@ com Pix e abrir ao publico com dominio + HTTPS.
 1 licenca = 1 instalacao. Desinstalar perde a licenca e
 reinstalar exige comprar de novo, sem recuperacao. Licenca
 vencida trava so a loja; contas vendidas seguem ate vencer.
+Token LivePix do dono: menu 15, opcao 6.
+Dominio com HTTPS: menu 15, opcao 7, assistente guiado.
+Backup somente manual e outros servidores: menu 15, opcao 8.
 Tutorial completo: docs/tutorial-loja-ssh-pro.txt
 
 15) Acesso Root: menu 16 (ou sudo brabovps --root).
@@ -111,4 +151,28 @@ ATIVAR, define ou troca a senha do root e desativa digitando
 DESATIVAR. Depois de ativar, entre com:
 ssh root@IP-DA-SUA-VPS
 Use senha forte e unica: root tem poder total na VPS.
-O mesmo Acesso Root existe no Painel Web PRO e no bot Telegram.
+O mesmo Acesso Root existe no Painel Web PRO. No bot Telegram ele e
+somente consulta do estado: ativar, desativar e trocar a senha do
+root e pelo menu 16 ou pelo Painel Web PRO, nunca pelo chat.
+
+16) Privacidade: menu 17 (ou brabovps --privacidade).
+Explica em texto simples o que sai da VPS, para onde e por que:
+GitHub na atualizacao, Telegram somente se voce configurar o bot,
+LivePix do dono da loja nas vendas, servidor de licencas do autor
+ao ativar painel/loja, DNS e certificado no assistente de dominio
+e consulta de IP publico com cache. Senhas, tokens e chaves nao
+saem da VPS.
+
+17) Desinstalar: menu 12.
+Opcao 1 remove so o gerenciador e preserva dados, licenca, contas
+e o arquivo de Acesso Root. Opcao 2 e a limpeza completa: apaga
+dados, contas do BraboVPS, Acesso Root e a licenca do painel e da
+loja, que e perdida conforme a regra. A tela lista o que fica e o
+que sai antes de confirmar.
+
+18) Contas de tunel BHTTP, HCR e FastDNS.
+Elas aparecem no menu 2, opcao listar, e no estado de cada modulo.
+Ao trocar o usuario, voce escolhe bloquear, apagar ou manter a
+conta antiga. Nome reservado, conta de sistema e colisao com outra
+conta sao recusados. Redefinir senha de conta que nao e do
+BraboVPS exige confirmacao digitada.

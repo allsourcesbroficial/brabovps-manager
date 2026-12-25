@@ -1,87 +1,227 @@
-⚡ BRABOVPS PAINEL GO PRO — TUTORIAL COMPLETO
+BRABOVPS PAINEL WEB PRO 1.2.0 - TUTORIAL COMPLETO
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
+Script companheiro: BraboVPS Manager 2.6.0
 
 Painel web para gerenciar a VPS igual ao script: contas SSH, protocolos,
-FastDNS, BHTTP, HCR, bot, firewall, diagnostico, backup e suporte.
-O painel e pago via Pix: comprou, liberou automatico.
+FastDNS, BHTTP, HCR, bot, firewall, diagnostico, backup, dominio e
+HTTPS, seguranca, sessoes, registro de acoes, suporte, acesso root e
+licenca. O painel e pago via Pix: comprou, liberou automatico.
+O visual e de vidro escuro com desfoque, menu lateral estreito de
+icones no computador e menu inferior flutuante no celular, com topo de
+boas-vindas e cartoes grandes de numeros coloridos. O mesmo visual
+vale para a Loja SSH PRO, a vitrine, a area do cliente, o admin do
+dono da loja e o admin de licencas do autor.
 
-REGRA DA LICENCA, LEIA ANTES
+REGRA DA LICENCA, LEIA ANTES DE PAGAR
 A licenca vale para UMA instalacao, naquela VPS.
-Desinstalar o painel APAGA a licenca.
+Cada instalacao ativa novamente e paga a propria licenca.
+Desinstalar o painel APAGA a identidade e PERDE a licenca.
 Reinstalar exige comprar de novo.
 Nao existe recuperacao nem transferencia de licenca.
 Renovar na mesma instalacao estende a validade sem perder nada.
+Licenca vencida trava so o painel: SSH e tuneis continuam rodando.
+Se o servidor de licencas cair, existe carencia offline de 72 horas.
+Licenca do painel nao libera a Loja SSH PRO, e o contrario tambem nao.
 
-PARTE 1 — AUTOR: SERVIDOR DE LICENCAS (uma vez so)
-Na sua VPS, com o binario, o instalador e o arquivo signing.key do
-pacote privado na mesma pasta (a chave publica oficial ja esta fixada
-no binario do painel; sem essa signing.key o painel recusa licencas):
+AS 12 MELHORIAS DESTA RODADA
+1. Teste gratis na loja, configurado pelo dono, com antiabuso.
+2. Cupons de desconto na loja, com vigencia e tetos.
+3. Area do cliente da loja, com conta, validade e troca de senha.
+4. Avisos de vencimento com mensagem pronta para envio manual.
+5. Seguranca do painel: verificacao em duas etapas, codigos de
+recuperacao de uso unico, sessoes revogaveis, bloqueio progressivo,
+registro de acoes e confirmacao extra em acao sensivel.
+6. Backup somente manual no painel e na loja, sem segredo dentro.
+7. Personalizacao e precos da loja sempre definidos pelo dono.
+8. Status publico limpo e manutencao sem derrubar conta ativa.
+9. Relatorios e exportacao da loja, sem segredo.
+10. Assistente de dominio e HTTPS do painel.
+11. Aviso de versao nova e estado interno local para bot e monitor.
+12. Multissservidor real na loja, cada servidor com licenca propria.
+
+ANTES DE INSTALAR: CONFIRA O PACOTE
+Baixe o pacote completo do canal oficial e, dentro da pasta dele,
+rode este comando antes de qualquer instalador:
+sha256sum -c SHA256SUMS.txt
+Tudo precisa responder OK. Se algo falhar, nao instale: baixe de
+novo. O instalador manual tambem confere o binario contra o
+SHA256SUMS.txt ao lado dele e recusa se nao bater ou se o arquivo
+de hashes nao estiver junto. Pelo menu do BraboVPS Manager, o
+script ja confere a assinatura do download antes de instalar.
+
+PARTE 1 - AUTOR: SERVIDOR DE LICENCAS, UMA VEZ SO
+Na VPS do autor, com o binario, o instalador e o arquivo de chave de
+assinatura do pacote privado na mesma pasta. A chave publica oficial
+ja esta fixada nos binarios do painel e da loja: sem a chave privada
+correspondente, o painel recusa as licencas emitidas.
 sudo bash instalar-servidor-licencas.sh ./brabovps-licencas-linux-amd64
-Ele pergunta: URL publica, token LivePix, senha do admin, preco e dias.
-O token fica so na sua VPS, nunca no painel do cliente.
-Depois coloque um dominio com HTTPS apontando para 127.0.0.1:8890
-no Nginx e confira:
+Ele pergunta: URL publica, token LivePix do autor, senha do admin e
+preco e dias iniciais dos planos do painel e da loja.
+O token LivePix do autor fica somente nessa VPS, no arquivo de
+configuracao com permissao 600, nunca no painel do cliente.
+Depois coloque um dominio com HTTPS apontando para a porta local
+8890 no servidor web e confira:
 curl -s https://licencas.seudominio.com/health
-Admin para mudar preco e ver vendas:
+Admin para mudar preco dos planos e ver vendas, ja com o visual novo:
 https://licencas.seudominio.com/admin
-A chave publica para o instalador do painel fica em:
-/etc/brabovps-licencas/chave-publica.txt
+Preco alterado vale somente para pedidos novos.
+A chave publica para o instalador manual do painel fica em:
+cat /etc/brabovps-licencas/chave-publica.txt
+Atualizar o servidor de licencas com o instalador preserva dados e
+licencas emitidas e so reinicia o servico se ele ja estava ativo.
 
-PARTE 2 — CLIENTE: INSTALAR O PAINEL
-Na VPS Debian ou Ubuntu do cliente:
+PARTE 2 - CLIENTE: INSTALAR O PAINEL
+No uso normal, o cliente instala pelo menu 14 do BraboVPS Manager,
+que ja traz tudo configurado e confere a integridade do binario.
+Na VPS Debian ou Ubuntu, abra o gerenciador:
+sudo brabovps
+Entre no menu 14 do Painel Web PRO e siga a tela.
+Instalacao manual, somente se precisar, na pasta do binario:
 sudo bash instalar-painel-web.sh ./brabovps-painel-linux-amd64
 Ele pergunta a URL do servidor de licencas, a chave publica oficial e
 a senha do painel. Chave publica diferente da oficial e recusada.
-No uso normal o cliente nem ve isso: instala pelo menu 14 do
-BraboVPS Manager, que ja traz tudo configurado. O painel sobe local, na porta 8899.
-Acesso seguro por tunel SSH, do computador ou celular:
+O painel sobe local, na porta 8899, sem expor direto na internet.
+Acesso seguro por tunel SSH, do computador ou do celular:
 ssh -L 8899:127.0.0.1:8899 root@IP_DA_VPS
-Depois abra no navegador:
+Deixe esse terminal aberto e abra no navegador:
 http://127.0.0.1:8899
+Atualizar com o instalador preserva configuracao, dados e licenca
+desta instalacao: so o binario troca, e o servico reinicia somente
+se ja estava ativo. Servico parado continua parado.
+Para atualizar pelo caminho oficial, use o menu 11 do script.
 
-PARTE 3 — ATIVAR COM PIX
+PARTE 3 - ATIVAR COM PIX
 Entre com a senha do painel.
 Na tela de ativacao, escolha o plano e toque em Ativar com Pix.
 Aparece o QR Code e o Pix copia e cola.
 Pagou, o painel libera sozinho em poucos segundos.
 Nao precisa mandar comprovante nem codigo para ninguem.
+Ninguem do suporte pede senha, token ou pagamento fora dessa tela.
+Na tela Licenca voce ve plano, validade e renova com novo Pix,
+sempre na mesma instalacao para nao perder nada.
 
-PARTE 4 — USAR
+PARTE 4 - USAR O PAINEL
 Dashboard mostra estado da VPS e dos servicos.
-Contas SSH: criar, apagar, bloquear, senha, renovar.
-Protocolos: instalar e reiniciar cada servico.
-FastDNS, BHTTP e HCR: estado, reiniciar, exportar perfil, desativar.
-Firewall, diagnostico, backup e suporte pelo GitHub no proprio painel.
-Na tela Licenca voce ve plano, validade e renova com novo Pix.
+Contas SSH: criar, apagar, bloquear, trocar senha e renovar.
+Protocolos: instalar, iniciar, parar e reiniciar cada servico.
+FastDNS, BHTTP e HCR: estado, reiniciar, exportar perfil e desativar.
+Bot: configurar o bot do Telegram desta VPS.
+Firewall, diagnostico e suporte pelo GitHub no proprio painel.
+O bot e o monitor do script leem um estado interno local e protegido
+desta VPS, com versao, licenca e dominio, sem abrir porta nova.
+Aviso de versao nova somente avisa na tela: o painel nunca baixa nem
+executa atualizacao sozinho. Atualizar e pelo menu 11 do script.
 
-PARTE 5 — ACESSO ROOT (login root por senha)
+PARTE 5 - DOMINIO E HTTPS DO PAINEL
+Na aba Dominio e HTTPS, informe o dominio que ja aponta para o IP
+desta VPS e siga o assistente.
+Ele escreve somente o site proprio do painel no servidor web, valida
+a configuracao antes de aplicar e desfaz sozinho se algo falhar.
+O certificado e pedido pela ferramenta oficial quando ela existe.
+Sem certificado provado no lugar, o acesso continua pelo tunel SSH e
+a tela explica o passo que falta, em portugues simples.
+Nunca edite site de outra pessoa para apontar para o painel.
+Remover o dominio pelo assistente apaga somente o site do painel.
+
+PARTE 6 - SEGURANCA: DUAS ETAPAS, SESSOES E RECUPERACAO LOCAL
+Na aba Seguranca, ative a verificacao em duas etapas com aplicativo
+autenticador e guarde os codigos de recuperacao mostrados uma unica
+vez, fora da VPS. Cada codigo funciona uma vez so.
+Esses codigos recuperam somente o login em duas etapas.
+Eles NAO recuperam licenca, que continua sem recuperacao.
+Na aba Sessoes voce ve quem esta logado e encerra sessao na hora.
+Na aba Registro de acoes ficam as acoes importantes, sem senha,
+sem token e sem chave.
+Tentativa de login errada repetida gera bloqueio progressivo.
+Acao sensivel pede confirmacao extra, mesmo ja logado.
+Perdeu a senha e o celular do autenticador: a recuperacao e somente
+local, como root, dentro da propria VPS. Entre na VPS como root e
+rode um comando por vez:
+sudo /usr/local/bin/brabovps-painel recuperar-acesso
+Siga as perguntas na tela para trocar a senha e, se precisar,
+desativar a verificacao em duas etapas.
+Isso nao recupera licenca e nao transfere nada para outra VPS.
+
+PARTE 7 - BACKUP SOMENTE MANUAL
+Na aba Backup, o backup somente acontece quando voce toca no botao.
+Nao existe backup automatico, nem agendado, nem antes de atualizar.
+O arquivo leva somente o permitido: limites de conexao, lista de
+contas sem senhas, preferencias nao secretas e dominio configurado.
+Nunca entra senha, token, chave, licenca nem identidade.
+Restaurar nao ressuscita licenca e nao recria contas do sistema.
+Arquivo adulterado e recusado na restauracao.
+Guarde o arquivo fora da VPS, em lugar seguro.
+Quem nao toca no botao, nao tem backup: faca o seu antes de mexer.
+
+PARTE 8 - ACESSO ROOT, LOGIN ROOT POR SENHA
 Na aba Acesso Root voce ativa o login do root por senha no SSH,
 define a senha do root e desativa quando nao precisar mais.
 O painel mostra o estado atual: ativado ou desativado, login por
 senha e se a senha do root ja esta definida.
-Para ativar: toque em Ativar acesso root e confirme.
-Para definir a senha: digite a nova senha nos dois campos
-(minimo 8 caracteres, sem dois-pontos) e toque em Definir senha.
+Para ativar, toque em Ativar acesso root e confirme.
+Para definir a senha, digite a nova senha nos dois campos, minimo
+de 8 caracteres e sem dois-pontos, e toque em Definir senha.
 Depois entre na VPS como root de qualquer aplicativo SSH:
 ssh root@IP_DA_VPS
 Ele vai pedir a senha que voce definiu no painel.
-Para desativar: toque em Desativar acesso root e confirme.
+Para desativar, toque em Desativar acesso root e confirme.
 Desativar nao apaga a senha do root nem das contas SSH.
-A ativacao e segura: o painel faz backup datado da configuracao
-do SSH, nao apaga nenhuma configuracao existente e valida tudo
-antes de aplicar. Se algo estiver errado, nada muda na VPS.
-Os backups ficam em /etc/ssh, com nome parecido com:
-sshd_config.bak-brabovps-20261224-213000
-RISCO: com o acesso root por senha ativado, qualquer pessoa na
-internet pode tentar adivinhar a senha do root. Use senha longa
-e dificil, nunca reutilize senha de outro lugar e desative o
-acesso root quando nao precisar mais dele.
+A ativacao e segura: o painel guarda copia datada da configuracao
+do SSH, nao apaga configuracao existente e valida tudo antes de
+aplicar. Se algo estiver errado, nada muda na VPS.
+RISCO: com acesso root por senha ativado, qualquer pessoa na
+internet pode tentar adivinhar a senha do root. Use senha longa e
+dificil, nunca reutilize senha de outro lugar e desative o acesso
+root quando nao precisar mais dele.
 
-SEGURANCA
+PARTE 9 - LOJA SSH PRO E MULTISSSERVIDOR, RESUMO
+A Loja SSH PRO 1.2.0 e o produto irmao, no menu 15 do script, com
+tutorial proprio completo. Resumo do que importa aqui:
+Os precos das contas SSH sao definidos pelo dono da loja.
+O token LivePix das vendas e o do dono, pego no painel oficial
+livepix.cc, e fica somente na VPS dele.
+No multissservidor, cada servidor extra e uma instalacao propria,
+com licenca Loja SSH PRO propria e pareamento assinado.
+Servidor fora do ar sai da venda nova e nao derruba as contas dele.
+
+SEGURANCA GERAL
 Nunca poste senha do painel, perfil exportado nem IP em grupo publico.
-Atualizacao oficial e so pelo autor, no canal.
-Se a licenca vencer, o painel trava mas SSH e tuneis continuam rodando.
+Atualizacao oficial e somente pelo autor, no canal e no menu 11.
+Desinstalar na Zona de perigo exige confirmacao digitada e apaga a
+identidade e a licenca: reinstalar exige comprar de novo.
+Deu erro: menu 13 do script gera relatorio sanitizado para o GitHub,
+sem senha, token, chave, IP nem nome da maquina.
 
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
+Repositorio oficial: https://github.com/allsourcesbroficial/brabovps-manager
+
+SEGURANCA E PRIVACIDADE, EM PORTUGUES SIMPLES
+Sem rastreio escondido, sem minerador, sem usuario fantasma e sem
+senha padrao: a senha do painel e a que voce cria na instalacao.
+O que sai desta VPS: para o servidor de licencas vai o codigo desta
+instalacao, a chave publica dela e a confirmacao assinada de que ela
+continua ativa. O servidor ve o endereco de internet da VPS, guarda
+so por pouco tempo e mostra mascarado. O Pix da licenca e criado no
+servidor de licencas e confirmado na LivePix. Se o aviso de versao
+nova estiver ligado, o painel so pergunta ao GitHub qual e a versao
+mais nova e nao baixa nada sozinho. O relatorio de suporte so sai se
+voce revisar e publicar, ja mascarado.
+Contas dos tuneis sao as contas SSH da aba Contas SSH, sem senha na
+tela. Trocar senha ou apagar conta pede confirmacao extra. Conta que
+ja existe ou e reservada do sistema e recusada, sem redefinir a
+conta de ninguem. Configurar o tunel em si continua pelo script.
+O painel escuta somente local por padrao. Publico, so atras de
+dominio com HTTPS. Endereco de cliente e cookie seguro so valem
+vindos do proxy local ou de proxy em rede privada configurado.
+
+DESINSTALAR: O QUE SAI E O QUE FICA
+Desinstalar apaga identidade, licenca e seguranca da conta do
+painel, e desativa os servicos. Voce perde a licenca, sem
+recuperacao. Permanecem nesta VPS: contas SSH e tuneis ate a
+validade de cada um, backups manuais que voce criou, registro de
+acoes, configuracao e programa do painel com servicos desativados
+e, se o acesso root por senha foi ativado, o ajuste dele no SSH e
+as copias de seguranca da configuracao do SSH. Para limpar esses
+restos, use o script ou o SSH depois.

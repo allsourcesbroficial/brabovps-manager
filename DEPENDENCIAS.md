@@ -1,4 +1,4 @@
-# Dependências e controle — BraboVPS Manager 2.5.2
+# Dependências e controle — BraboVPS Manager 2.6.0
 Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
 ## Próprios neste repositório (controle total do autor)
@@ -8,13 +8,15 @@ Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 - `modulos/hcr-server.py` — servidor HCR v1 original (Python stdlib, TLS opcional).
 - `modulos/instalar-fastdns.sh` — FastDNS próprio (instalador + gerenciador).
 - `docs/`, `testes/`, `assets/`.
-- `modulos/painel-pro.json` — config assinada do Painel Web PRO (URL de licenças + chave pública oficial). O binário do painel vai como asset da Release `painel-pro-v1.1.0`, baixado só com hash conferido na lista assinada.
-- `modulos/loja-ssh.json` — config assinada da Loja SSH PRO (URL de licenças + chave pública oficial). O binário da loja vai como asset da Release `loja-ssh-v1.0.0`, baixado só com hash conferido na lista assinada. O token LivePix das vendas é do dono da loja e fica só na VPS dele, nunca neste repositório.
+- `modulos/painel-pro.json` — config assinada do Painel Web PRO (URL de licenças + chave pública oficial). O binário do painel vai como asset da Release `painel-pro-v1.2.0`, baixado só com hash conferido na lista assinada.
+- `modulos/loja-ssh.json` — config assinada da Loja SSH PRO (URL de licenças + chave pública oficial). O binário da loja vai como asset da Release `loja-ssh-v1.2.0`, baixado só com hash conferido na lista assinada. O token LivePix das vendas é do dono da loja e fica só na VPS dele, nunca neste repositório.
 
 ## Sistema (pacotes oficiais Debian/Ubuntu via apt, sob demanda)
 curl, ca-certificates, iproute2, procps, python3, git, golang-go,
 openssh-server, dropbear, stunnel4, openssl, squid, wireguard, qrencode,
-openvpn, easy-rsa, badvpn (se existir na distro), ufw, fail2ban, iptables.
+openvpn, easy-rsa, badvpn (se existir na distro), ufw, fail2ban, iptables,
+nginx e certbot (somente no assistente de domínio e HTTPS dos menus 14/15,
+com confirmação do dono).
 Cada pacote sob a sua licença, instalado pelo gerenciador da distro.
 
 ## Motor livre compilado da fonte oficial
@@ -25,7 +27,20 @@ Cada pacote sob a sua licença, instalado pelo gerenciador da distro.
 
 ## Serviços de rede usados só quando o recurso é acionado
 - api.ipify.org — apenas para mostrar o IP público (diagnóstico/perfis).
-- api.telegram.org — apenas o bot, se o autor configurar.
+- api.telegram.org — apenas o bot, se o dono configurar. Os avisos
+  automáticos do bot leem somente usuário, validade e servidor das contas
+  e a validade/plano da licença: nunca senha, contato ou token.
+- Emissor de certificado gratuito (Let's Encrypt via certbot) — somente no
+  assistente de domínio e HTTPS, quando o dono confirma.
+- Servidor de licenças do autor (`licencas.papoze.com`, HTTPS) — somente
+  ao ativar/renovar Painel Web PRO ou Loja SSH PRO e no heartbeat
+  assinado da licença; vai o identificador daquela instalação e o plano.
+- LivePix — o Pix da licença é gerado pelo servidor de licenças do autor;
+  as vendas de contas SSH caem no LivePix do dono da loja, com o token
+  dele guardado só na VPS dele. Nenhum token LivePix vai neste repositório.
+- GitHub (repositório e Releases do autor) — atualização do gerenciador e
+  download dos binários do painel/loja, sempre com assinatura e hash
+  conferidos antes de instalar.
 
 ## O que NÃO existe mais (desde v2.0.0)
 - Nenhum instalador/gerenciador de outro autor é baixado, executado ou

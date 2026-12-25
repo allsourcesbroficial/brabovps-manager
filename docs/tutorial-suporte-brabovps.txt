@@ -12,7 +12,10 @@ https://github.com/signup
 PASSO 1 — ATUALIZE ANTES DE REPORTAR
 Muito erro já foi corrigido em versão nova. Abra o gerenciador:
 sudo brabovps
-Entre no menu 11 Atualizar, espere terminar e teste de novo o que deu erro. Se funcionar, pronto, não precisa reportar.
+Entre no menu 11 Atualizar componentes, atualize tudo ou só o
+componente com erro, espere terminar e teste de novo. Atualizar
+não pede token e preserva licença e dados. Se funcionar, pronto,
+não precisa reportar.
 
 PASSO 2 — ANOTE O QUE ACONTECEU
 Antes de abrir o suporte, anote:
@@ -51,7 +54,7 @@ PASSO 7 — ACOMPANHE A CORREÇÃO
 Erros reportados ficam aqui:
 https://github.com/allsourcesbroficial/brabovps-manager/issues
 O suporte confere os erros novos automaticamente. Quando o erro é confirmado e a correção passa nos testes, sai uma versão nova e a resposta é postada no seu próprio reporte, avisando a versão corrigida.
-Aí é só atualizar na sua VPS: menu 11 Atualizar, ou rodar o comando de instalação de novo:
+Aí é só atualizar na sua VPS: menu 11 Atualizar componentes, ou rodar o comando de instalação de novo:
 curl -fsSL "https://raw.githubusercontent.com/allsourcesbroficial/brabovps-manager/main/brabovps.sh" -o /tmp/brabovps.sh && sudo bash /tmp/brabovps.sh --instalar && sudo brabovps
 Teste o que tinha dado erro e responda no seu reporte se resolveu. Se continuar, gere um relatório novo pelo menu 13 e poste no mesmo reporte, sem abrir outro.
 
@@ -66,7 +69,7 @@ Problema do provedor da VPS, como VPS desligada, firewall do painel ou cobrança
 Senha esquecida da VPS ou do GitHub também não passa pelo suporte, use a recuperação de cada serviço.
 
 RESUMO RÁPIDO
-Atualize no menu 11 e teste de novo.
+Atualize no menu 11 Atualizar componentes e teste de novo.
 Continuou o erro, abra o menu 13.
 Opção 1 gera o relatório sanitizado e o link.
 Revise, preencha o formulário no GitHub e envie.
@@ -75,3 +78,7 @@ Acompanhe a resposta no seu reporte e atualize quando sair a correção.
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
 Repositório oficial: https://github.com/allsourcesbroficial/brabovps-manager
+
+O relatorio tambem mascara usuarios e e-mails, e e gerado em
+arquivo temporario seguro. Privacidade completa: menu 17 do
+gerenciador, o que sai da VPS, para onde e por que.
