@@ -41,8 +41,8 @@ escrever_udppro_auth; escrever_udppro_licenca
 cmp -s "$MODULOS/udppro-auth.py" "$RAIZ/modulos/udppro-auth.py"
 confere "autenticador embutido igual ao arquivo" $?
 grep -q "licenca MIT" "$MODULOS/udppro-LICENSE.txt"; confere "licenca MIT presente" $?
-python3 "$MODULOS/udppro-auth.py" --version | grep -q "2.7.1"
-confere "versao autenticador 2.7.1" $?
+python3 "$MODULOS/udppro-auth.py" --version | grep -q "2.7.2"
+confere "versao autenticador 2.7.2" $?
 
 # Conflito de porta UDP detectado com escuta real local.
 python3 -c "import socket,time; s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.bind(('127.0.0.1',36798)); time.sleep(5)" &

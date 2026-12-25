@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Guardas de seguranca BraboVPS 2.7.1 (auditoria: sem spyware,
+# Guardas de seguranca BraboVPS 2.7.2 (auditoria: sem spyware,
 # telemetria oculta, minerador, backdoor, chave plantada, usuario
 # fantasma nem senha padrao). Este teste FALHA se o codigo ganhar:
 # mineracao, useradd fora dos pontos conhecidos, URL externa nao
