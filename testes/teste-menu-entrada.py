@@ -6,13 +6,15 @@ script = sys.argv[1] if len(sys.argv) > 1 else str(root / 'brabovps.sh')
 tmp = tempfile.mkdtemp(prefix='brabovps-teste-')
 mock = pathlib.Path(tmp) / 'bin'; mock.mkdir()
 for name, body in {
- 'systemctl': '#!/bin/sh\ncase "$*" in *is-active*) exit 3;; *) exit 0;; esac\n',
+ 'systemctl': '#!/bin/sh\ncase "$*" in *is-active*|cat*) exit 3;; *) exit 0;; esac\n',
  'ss': '#!/bin/sh\nexit 0\n',
  'curl': '#!/bin/sh\necho 203.0.113.10\n',
  'ping': '#!/bin/sh\necho "2 packets transmitted, 2 received, 0% packet loss"\n',
  'journalctl': '#!/bin/sh\nexit 0\n',
 }.items():
     p = mock / name; p.write_text(body); p.chmod(0o755)
+base = pathlib.Path(tmp) / 'base'; base.mkdir()
+(base / 'cache-atualizacoes.env').write_text('ALERTA_SCRIPT=\nALERTA_PAINEL=\nALERTA_LOJA=\nALERTA_BOT=\nREMOTA_SCRIPT=2.7.0\nREMOTA_PAINEL=1.2.1\nREMOTA_LOJA=1.2.2\n')
 env = dict(os.environ)
 env.update({
  'PATH': str(mock) + ':' + env.get('PATH',''),
@@ -51,10 +53,19 @@ try:
     send('0'); read_until('MENU PRINCIPAL')
     out = b''; send('9'); read_until('DIAGNOSTICO'); read_until('Enter para voltar')
     send(''); read_until('MENU PRINCIPAL')
+    out = b''; send('11'); read_until('ATUALIZAR COMPONENTES'); read_until('Gerenciador')
+    txt = out.decode(errors='ignore')
+    assert '2.7.0' not in txt, 'menu 11 ofereceu downgrade 2.7.0\n' + txt[-3000:]
+    assert 'em dia' in txt, 'menu 11 sem em dia'
+    send('10'); read_until('Confirmar atualizacao')
+    out = b''; send('s'); read_until('PULADO script: em dia'); read_until('Enter para voltar')
+    assert 'FALHA' not in out.decode(errors='ignore'), out.decode(errors='ignore')[-3000:]
+    send(''); read_until('ATUALIZAR COMPONENTES')
+    send('0'); read_until('MENU PRINCIPAL')
     send('0'); read_until('Ate logo')
     proc.wait(timeout=10)
     assert proc.returncode == 0, proc.returncode
-    print('teste-menu-entrada: OK (99 invalido, 1 Estado/BadVPN, 3 Protocolos/BadVPN, 0 voltar, 9 Diagnostico, 0 sair)')
+    print('teste-menu-entrada: OK (99 invalido, 1 Estado/BadVPN, 3 Protocolos/BadVPN, 0 voltar, 9 Diagnostico, 11 sem downgrade/em dia, 0 sair)')
 finally:
     if proc.poll() is None:
         proc.kill()

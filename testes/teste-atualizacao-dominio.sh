@@ -148,7 +148,7 @@ dominio_remover loja "Loja SSH PRO" >/dev/null
 confere "remove so o proprio" '[ ! -f "$TMP/nginx-available/brabovps-loja" ] && [ -f "$TMP/nginx-available/site-existente" ]'
 
 # --- tabela de componentes (sem rede: cache fresco) ---
-printf 'ALERTA_SCRIPT=\nALERTA_PAINEL=\nALERTA_LOJA=\nALERTA_BOT=\nREMOTA_SCRIPT=2.7.4\nREMOTA_PAINEL=1.2.1\nREMOTA_LOJA=1.2.2\n' >"$CACHE_UPDATE"
+printf 'ALERTA_SCRIPT=\nALERTA_PAINEL=\nALERTA_LOJA=\nALERTA_BOT=\nREMOTA_SCRIPT=2.7.5\nREMOTA_PAINEL=1.2.1\nREMOTA_LOJA=1.2.2\n' >"$CACHE_UPDATE"
 tabela=$(tabela_componentes)
 confere "tabela lista 9 componentes com UDP PRO" \
   'printf "%s" "$tabela" | grep -q "Gerenciador" && printf "%s" "$tabela" | grep -q "Loja SSH PRO" && printf "%s" "$tabela" | grep -q "HCR" && printf "%s" "$tabela" | grep -q "UDP PRO"'

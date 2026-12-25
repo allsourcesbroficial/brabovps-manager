@@ -1,7 +1,7 @@
 LOJA SSH PRO 1.2.2 DO BRABOVPS - TUTORIAL COMPLETO
 Autor: @VEM_BRABO
 Canal: https://t.me/allsourcesbr_canal
-Script companheiro: BraboVPS Manager 2.7.4
+Script companheiro: BraboVPS Manager 2.7.5
 
 O BraboVPS Manager continua gratis no terminal. A Loja SSH PRO e a
 opcao paga: um site de venda de contas SSH rodando na sua VPS. O

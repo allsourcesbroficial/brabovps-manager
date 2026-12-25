@@ -1,5 +1,5 @@
-# ⚡ BraboVPS Manager 2.7.4
-> **2.7.4:** restaura exatamente o tema/visual antigo funcional (anterior a 2.7.1), sem moldura nova, sem temas de cores novos e sem animacao interferindo na digitacao. Funcoes e menus 0-18 preservados.
+# ⚡ BraboVPS Manager 2.7.5
+> **2.7.5:** visual no padrao classico do script original: informacoes no topo em fileiras lado a lado, opcoes em colunas, moldura fechada e prompt limpo. Menu 11 nao oferece downgrade nem falha quando ja esta em dia. Funcoes e menus 0-18 preservados.
 
 Instalador + gerenciador premium de VPS, com **todos os módulos próprios**
 e interface bonita no terminal.
@@ -76,7 +76,7 @@ Depois, para gerenciar: `sudo brabovps` · `sudo brabovps --bhttp` · `sudo brab
 | Firewall | — | UFW + Fail2ban com as regras dos módulos |
 | Diagnóstico / Backup | — | rede, portas, erros; backup **somente manual** (seguro sem segredos ou completo com chaves) |
 
-## Novidades da 2.7.4
+## Novidades da 2.7.5
 
 - **UDP PRO próprio (menu 18, grátis):** túnel UDP em **uma porta só**
   (padrão **36712/UDP**, configurável com recusa de porta protegida e
@@ -174,7 +174,7 @@ python3 testes/teste-udppro.py
 bash testes/teste-udppro.sh
 ```
 
-## Segurança e privacidade (auditoria 2.7.4)
+## Segurança e privacidade (auditoria 2.7.5)
 
 Auditoria concluiu: sem spyware, telemetria oculta, minerador,
 backdoor, chave plantada, usuário fantasma nem senha padrão. Correções

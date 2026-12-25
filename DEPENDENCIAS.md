@@ -1,4 +1,4 @@
-# Dependências e controle — BraboVPS Manager 2.7.4
+# Dependências e controle — BraboVPS Manager 2.7.5
 Autor: @VEM_BRABO | Canal: https://t.me/allsourcesbr_canal
 
 ## Próprios neste repositório (controle total do autor)
