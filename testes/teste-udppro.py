@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Testes UDP PRO BraboVPS 2.7.0: autenticador (dono + loja), limite,
+# Testes UDP PRO BraboVPS 2.7.1: autenticador (dono + loja), limite,
 # rate limit, vigia/kick, HTTP local com segredo e, quando o nucleo
 # oficial conferido e fornecido, integracao real local (escuta UDP,
 # health, ACL). Trafego QUIC de ponta a ponta so e declarado provado
@@ -134,7 +134,7 @@ confere("health segredo errado recusado",
     http("/health", segredo="errado")[0] == 403)
 st, dados = http("/health", segredo="segredo-teste-auth")
 confere("health com segredo e loja export",
-    st == 200 and dados.get("loja") == "export" and dados.get("versao") == "2.7.0")
+    st == 200 and dados.get("loja") == "export" and dados.get("versao") == "2.7.1")
 st, dados = http("/auth", "POST",
     {"addr": "1.2.3.4:5000", "auth": "cliente1:senha-cliente", "tx": 1},
     segredo="segredo-teste-auth")

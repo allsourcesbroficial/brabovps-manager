@@ -41,8 +41,8 @@ escrever_udppro_auth; escrever_udppro_licenca
 cmp -s "$MODULOS/udppro-auth.py" "$RAIZ/modulos/udppro-auth.py"
 confere "autenticador embutido igual ao arquivo" $?
 grep -q "licenca MIT" "$MODULOS/udppro-LICENSE.txt"; confere "licenca MIT presente" $?
-python3 "$MODULOS/udppro-auth.py" --version | grep -q "2.7.0"
-confere "versao autenticador 2.7.0" $?
+python3 "$MODULOS/udppro-auth.py" --version | grep -q "2.7.1"
+confere "versao autenticador 2.7.1" $?
 
 # Conflito de porta UDP detectado com escuta real local.
 python3 -c "import socket,time; s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.bind(('127.0.0.1',36798)); time.sleep(5)" &
@@ -58,7 +58,7 @@ if garantir_conta_tunel udppro bhttp x 2>/dev/null; then
 
 # Simulacoes e ajuda.
 saida="$(BRABOVPS_SOURCING=0 "$RAIZ/brabovps.sh" --simular --sem-cor 2>&1)"
-printf '%s' "$saida" | grep -q "18 UDP PRO"; confere "simulacao menu 18" $?
+printf '%s' "$saida" | grep -qE "18[[:space:]]+UDP PRO"; confere "simulacao menu 18" $?
 saida="$(BRABOVPS_SOURCING=0 "$RAIZ/brabovps.sh" --simular --udppro --sem-cor 2>&1)"
 printf '%s' "$saida" | grep -q -- "--udppro"; confere "simulacao flag --udppro" $?
 saida="$(BRABOVPS_SOURCING=0 "$RAIZ/brabovps.sh" --ajuda --sem-cor 2>&1)"
